@@ -258,50 +258,52 @@ h1 span{color:#187d98}
 .footer-links a:hover{text-decoration:underline}
 
 @media(max-width:1000px){
-  .home-main{align-items:flex-start}
-  .path-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .path-card{min-height:162px}
-  .path-grid .path-card:nth-child(4),
-  .path-grid .path-card:nth-child(5){min-height:150px}
+  .home-main{align-items:center;padding:26px 0}
+  .home-shell{gap:24px}
+  h1{font-size:clamp(2.35rem,6vw,3.6rem)}
+  .intro-copy{margin-top:12px}
+  .path-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .path-card{min-height:128px;padding:16px}
+  .card-body{margin-top:13px}
+  .card-body > span{display:none}
+  .card-arrow{position:absolute;right:15px;bottom:12px;padding:0;font-size:17px}
 }
 @media(max-width:680px){
-  .container{width:calc(100% - 30px)}
-  .header-inner{min-height:62px}
+  .container{width:calc(100% - 28px)}
+  .header-inner{min-height:58px}
   .project-label{display:none}
-  .brand-symbol{width:34px;height:34px;font-size:22px}
-  .brand-text strong{font-size:15px}
-  .home-main{padding:23px 0}
-  .home-shell{gap:22px}
-  .eyebrow{margin-bottom:10px;font-size:10px;letter-spacing:.035em}
-  h1{font-size:clamp(2.15rem,10vw,3.25rem);line-height:1}
-  .intro-copy{margin-top:13px;font-size:14px;line-height:1.45}
-  .path-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .path-card{
-    min-height:112px;
-    padding:14px;
-    border-radius:14px;
-  }
-  .path-grid .path-card:nth-child(4),
-  .path-grid .path-card:nth-child(5){min-height:112px}
-  .card-icon{width:35px;height:35px;border-radius:10px;font-size:18px}
-  .card-icon-ml{font-size:12px}
-  .card-icon-aa{font-size:16px}
-  .card-icon-tex{font-size:12px}
-  .card-kicker{font-size:9px}
-  .card-body{margin-top:12px;gap:0}
-  .card-body strong{font-size:14px;line-height:1.15}
-  .card-body > span{display:none}
-  .card-arrow{position:absolute;right:13px;bottom:11px;padding:0;font-size:16px}
-  .footer-inner{min-height:45px}
+  .brand-symbol{width:32px;height:32px;border-radius:10px;font-size:21px}
+  .brand-text strong{font-size:14px}
+  .brand-text small{font-size:10px}
+  .home-main{align-items:center;padding:16px 0}
+  .home-shell{gap:15px}
+  .eyebrow{margin-bottom:8px;font-size:9px;letter-spacing:.025em}
+  h1{font-size:clamp(1.85rem,9vw,2.75rem);line-height:1}
+  .intro-copy{display:none}
+  .path-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .path-card{min-height:90px;padding:12px;border-radius:13px}
+  .path-grid .path-card:nth-child(5){grid-column:1 / -1}
+  .card-icon{width:31px;height:31px;border-radius:9px;font-size:16px}
+  .card-icon-ml{font-size:10px}
+  .card-icon-aa{font-size:14px}
+  .card-icon-tex{font-size:10px}
+  .card-kicker{font-size:8px}
+  .card-body{margin-top:9px;gap:0}
+  .card-body strong{font-size:13px;line-height:1.1}
+  .card-arrow{right:11px;bottom:9px;font-size:15px}
+  .footer-inner{min-height:40px}
   .footer-inner p{display:none}
   .footer-inner{justify-content:center}
 }
 @media(max-width:380px){
-  .home-main{padding:18px 0}
-  .home-shell{gap:18px}
-  .intro-copy{font-size:13px}
-  .path-card{min-height:102px;padding:12px}
-  .card-body strong{font-size:13px}
+  .home-main{padding:12px 0}
+  .home-shell{gap:12px}
+  .eyebrow{display:none}
+  h1{font-size:1.82rem}
+  .path-card{min-height:82px;padding:10px}
+  .card-icon{width:28px;height:28px}
+  .card-body{margin-top:7px}
+  .card-body strong{font-size:12.5px}
 }
 @media(max-height:760px) and (min-width:1001px){
   .home-main{padding:24px 0}
