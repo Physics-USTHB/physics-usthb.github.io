@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://physics-usthb.github.io/sitemap.xml
