@@ -3,77 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d1e36">
+  <meta name="theme-color" content="#08111f">
   <meta name="description" content="Physics USTHB is a virtual self-study space for physicists to learn, experiment, compute, communicate and write at their own pace.">
-  <meta property="og:title" content="Physics USTHB — Learn, Experiment, Compute, Write">
-  <meta property="og:description" content="A virtual self-study space for physicists: learn, experiment, compute, communicate and write at your own pace.">
+  <meta property="og:title" content="Physics USTHB — Virtual self-study for physicists">
+  <meta property="og:description" content="Learn, experiment, compute, communicate and write at your own pace.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://physics-usthb.github.io/">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://physics-usthb.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/home.css">
-  <title>Physics USTHB — Learn, Experiment, Compute, Write</title>
-  <meta name="homepage-version" content="2026-12-03-self-study-refresh">\n</head>
+  <title>Physics USTHB — Virtual self-study for physicists</title>
+  <meta name="homepage-version" content="2026-12-03-modern-bento">
+</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="./" aria-label="Physics USTHB home">
-      <span class="brand-symbol" aria-hidden="true">Φ</span>
-      <span class="brand-text"><strong>Physics USTHB</strong><small>Interactive learning</small></span>
-    </a>
-    <span class="project-label">Independent educational project</span>
+  <div class="shell header-inner">
+    <div class="brand" aria-label="Physics USTHB">
+      <span class="brand-mark" aria-hidden="true">Φ</span>
+      <span class="brand-copy">
+        <strong>Physics USTHB</strong>
+        <small>Virtual self-study</small>
+      </span>
+    </div>
+    <span class="independent-note">Independent educational project</span>
   </div>
 </header>
 
 <main id="main" class="home-main">
-  <div class="container home-shell">
-    <section class="intro" aria-labelledby="home-title">
-      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Built around the USTHB physics learning pathway</p>
-      <h1 id="home-title">Learn. Experiment.<br><span>Compute. Communicate. Write.</span></h1>
-      <p class="intro-copy">A virtual self-study space for physicists — learn, experiment, compute, communicate and write at your own pace.</p>
+  <div class="shell workspace">
+    <section class="hero" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> For physicists who learn by doing</p>
+        <h1 id="home-title">Your physics<br><span>self-study space.</span></h1>
+        <p class="hero-text">Learn, experiment, compute, communicate and write — independently, virtually and at your own pace.</p>
+      </div>
+
+      <div class="orbit" aria-hidden="true">
+        <span class="orbit-ring orbit-ring-one"></span>
+        <span class="orbit-ring orbit-ring-two"></span>
+        <span class="orbit-core">Φ</span>
+      </div>
     </section>
 
-    <section class="path-grid" aria-label="Learning areas">
-      <article class="path-card path-tutorials">
-        <div class="card-top"><span class="card-icon" aria-hidden="true">∑</span><span class="card-kicker">Study</span></div>
-        <div class="card-body"><h2>Physics Tutorials</h2><p>Guided theory, exercises and worked solutions.</p></div>
-        <a class="card-open" href="tutorials/" aria-label="Open Physics Tutorials">Open <span aria-hidden="true">→</span></a>
+    <section class="bento" aria-label="Learning areas">
+      <article class="tile tile-tutorials">
+        <div class="tile-meta"><span>01</span><span>Study</span></div>
+        <div class="tile-content">
+          <span class="tile-icon" aria-hidden="true">∑</span>
+          <div><h2>Physics Tutorials</h2><p>Guided theory, exercises and worked solutions.</p></div>
+        </div>
+        <a class="tile-action" href="tutorials/" aria-label="Open Physics Tutorials"><span aria-hidden="true">↗</span></a>
       </article>
 
-      <article class="path-card path-labs">
-        <div class="card-top"><span class="card-icon" aria-hidden="true">⚡</span><span class="card-kicker">Experiment</span></div>
-        <div class="card-body"><h2>Lab Practicals</h2><p>Measurements, analysis and laboratory reports.</p></div>
-        <a class="card-open" href="practicums/" aria-label="Open Lab Practicals">Open <span aria-hidden="true">→</span></a>
+      <article class="tile tile-labs">
+        <div class="tile-meta"><span>02</span><span>Experiment</span></div>
+        <div class="tile-content">
+          <span class="tile-icon" aria-hidden="true">⚡</span>
+          <div><h2>Lab Practicals</h2><p>Measurements, analysis and laboratory reports.</p></div>
+        </div>
+        <a class="tile-action" href="practicums/" aria-label="Open Lab Practicals"><span aria-hidden="true">↗</span></a>
       </article>
 
-      <article class="path-card path-ml">
-        <div class="card-top"><span class="card-icon card-icon-ml" aria-hidden="true">NN</span><span class="card-kicker">Compute</span></div>
-        <div class="card-body"><h2>Scientific ML</h2><p>Neural networks and scientific machine learning for physicists.</p></div>
-        <a class="card-open" href="scientific-ml/" aria-label="Open Scientific ML">Open <span aria-hidden="true">→</span></a>
+      <article class="tile tile-ml">
+        <div class="tile-meta"><span>03</span><span>Compute</span></div>
+        <div class="tile-content">
+          <span class="tile-icon tile-icon-mono" aria-hidden="true">NN</span>
+          <div><h2>Scientific ML</h2><p>Machine learning built for physicists.</p></div>
+        </div>
+        <a class="tile-action" href="scientific-ml/" aria-label="Open Scientific ML"><span aria-hidden="true">↗</span></a>
       </article>
 
-      <article class="path-card path-english">
-        <div class="card-top"><span class="card-icon card-icon-aa" aria-hidden="true">Aa</span><span class="card-kicker">Communicate</span></div>
-        <div class="card-body"><h2>English for Physicists</h2><p>Scientific reading, language practice and speaking.</p></div>
-        <a class="card-open" href="english/" aria-label="Open English for Physicists">Open <span aria-hidden="true">→</span></a>
+      <article class="tile tile-english">
+        <div class="tile-meta"><span>04</span><span>Communicate</span></div>
+        <div class="tile-content">
+          <span class="tile-icon tile-icon-serif" aria-hidden="true">Aa</span>
+          <div><h2>English for Physicists</h2><p>Scientific reading, language and speaking.</p></div>
+        </div>
+        <a class="tile-action" href="english/" aria-label="Open English for Physicists"><span aria-hidden="true">↗</span></a>
       </article>
 
-      <article class="path-card path-latex">
-        <div class="card-top"><span class="card-icon card-icon-tex" aria-hidden="true">{ }</span><span class="card-kicker">Write</span></div>
-        <div class="card-body"><h2>LaTeX Studio</h2><p>Write, compile, manage and export scientific documents.</p></div>
-        <a class="card-open" href="latex/" aria-label="Open LaTeX Studio">Open <span aria-hidden="true">→</span></a>
+      <article class="tile tile-latex">
+        <div class="tile-meta"><span>05</span><span>Write</span></div>
+        <div class="tile-content">
+          <span class="tile-icon tile-icon-mono" aria-hidden="true">{ }</span>
+          <div><h2>LaTeX Studio</h2><p>Write, compile and export scientific documents.</p></div>
+        </div>
+        <a class="tile-action" href="latex/" aria-label="Open LaTeX Studio"><span aria-hidden="true">↗</span></a>
       </article>
     </section>
   </div>
 </main>
 
 <footer class="site-footer">
-  <div class="container footer-inner">
+  <div class="shell footer-inner">
     <p>Not an official USTHB website unless formally adopted by the university.</p>
-    <span class="footer-links"><a href="privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="https://github.com/Physics-USTHB/physics-usthb.github.io" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></span>
+    <span class="footer-links"><a href="privacy.html">Privacy</a><a href="https://github.com/Physics-USTHB/physics-usthb.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
   </div>
 </footer>
 </body>
