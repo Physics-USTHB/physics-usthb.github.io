@@ -7,6 +7,7 @@
   <meta name="description" content="Interactive graduate and postgraduate course in neural networks and scientific machine learning for physicists.">
   <title>Neural Networks & Scientific Machine Learning for Physicists | Physics USTHB</title>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="course-data.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -31,7 +32,10 @@
       <p class="lede">Build neural networks from first principles, interpret training as dynamics and optimization, then connect the machinery to inverse problems, differential equations and research workflows.</p>
       <div class="hero-actions">
         <button id="resume" class="btn primary">Start course</button>
+        <button id="export-progress" class="btn ghost">Export progress</button>
+        <button id="import-progress" class="btn ghost">Import progress</button>
         <button id="reset-progress" class="btn ghost">Reset local progress</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
       </div>
       <p class="privacy-note">No account required. Progress stays in this browser profile.</p>
     </div>
@@ -46,16 +50,17 @@
         </select>
       </div>
       <dl class="metrics">
-        <div><dt id="done-count">0 / 9</dt><dd>units mastered</dd></div>
+        <div><dt id="done-count">0 / 19</dt><dd>units mastered</dd></div>
         <div><dt id="check-count">0</dt><dd>checks passed</dd></div>
       </dl>
+      <div id="stage-progress" class="stage-progress" aria-label="Progress by course stage"></div>
     </aside>
   </div>
 </section>
 
 <main class="shell course-layout">
   <aside class="course-nav" aria-label="Course units">
-    <div class="nav-title">FIRST RELEASE · UNITS 0–8</div>
+    <div class="nav-title">FULL COURSE · UNITS 0–18</div>
     <ol id="unit-list"></ol>
     <div class="nav-note">
       <strong>Physics-first method</strong>
