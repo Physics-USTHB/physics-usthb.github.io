@@ -42,11 +42,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .track-row select{width:100%;border:1px solid #4d6c80;border-radius:9px;background:#102b42;color:#edf9ff;padding:10px}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
 .metrics div{padding:12px;background:rgba(255,255,255,.055);border-radius:10px}
-.metrics dt{font-size:18px;font-weight:850}.metrics dd{margin:2px 0 0;color:#a9c0d1;font-size:10px}
+.metrics dt{font-size:18px;font-weight:850}.metrics dd{margin:2px 0 0;color:#a9c0d1;font-size:10px}.stage-progress{display:grid;gap:5px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:10px;color:#b9cfdd}.stage-progress span{display:flex;justify-content:space-between;gap:12px}.stage-progress b{color:#fff}
 .course-layout{display:grid;grid-template-columns:275px minmax(0,1fr);gap:28px;align-items:start;padding:44px 0 82px}
-.course-nav{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(13,37,62,.04)}
+.course-nav{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(13,37,62,.04)}
 .course-nav .nav-title{color:#267c91;margin:3px 5px 11px}
-.course-nav ol{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.course-nav ol{list-style:none;padding:0;margin:0;display:grid;gap:5px}.stage-label{padding:12px 7px 4px;font:850 9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7b8d9c;border-top:1px solid #edf1f5}.stage-label:first-child{border-top:0;padding-top:4px}
 .unit-link{width:100%;text-align:left;display:grid;grid-template-columns:29px 1fr auto;gap:8px;align-items:center;border:1px solid transparent;background:transparent;border-radius:10px;padding:9px 8px;color:#355068;cursor:pointer}
 .unit-link:hover{background:#f3f8fa}
 .unit-link.active{background:#eaf7f9;border-color:#b9e2e8;color:#0f6578}
@@ -111,3 +111,17 @@ canvas{display:block;width:100%;height:auto;max-width:100%}
 @media(max-width:680px){.shell{width:calc(100% - 28px)}.nav{align-items:flex-start;flex-direction:column;padding:14px 0}.nav nav{width:100%;overflow-x:auto;gap:15px;padding-bottom:2px}.nav nav a{white-space:nowrap}.hero{padding:48px 0 55px}.hero h1{font-size:clamp(2.35rem,11vw,3.7rem)}.course-layout{padding-top:27px}.course-nav ol{grid-template-columns:1fr 1fr}.lesson-head,.block{padding:20px 17px}.controls{grid-template-columns:1fr}.lesson-footer{flex-wrap:wrap}.lesson-footer .btn{flex:1;min-width:130px}.footer .shell{flex-direction:column}.code-shell textarea{min-height:330px}}
 @media(max-width:430px){.course-nav ol{grid-template-columns:1fr}.hero-actions{display:grid}.hero-actions .btn{width:100%}.metrics{grid-template-columns:1fr}.mastery-box{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.bar span{transition:none}}
+.references{margin-top:20px;padding-top:16px;border-top:1px solid #e4ebf1}
+.references h4{margin:0 0 8px}
+.references ul{margin:0;padding-left:18px}
+.references a{color:#116f86;text-decoration:none;font-size:12px}
+.references a:hover{text-decoration:underline}
+.notes{margin-top:20px;padding-top:18px;border-top:1px solid #e4ebf1}
+.notes textarea{width:100%;resize:vertical;border:1px solid #cfdce6;border-radius:10px;padding:12px;color:var(--ink);background:#fff;line-height:1.55}
+.static-code,.plan{overflow:auto;margin:12px 0 0;padding:14px;border-radius:10px;background:#0f1f2e;color:#dcecf6;font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
+.capstone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.capstone-grid label{display:grid;gap:6px;font-size:11px;font-weight:800;color:#536b7f}
+.capstone-grid .wide{grid-column:1/-1}
+.capstone-grid input,.capstone-grid select,.capstone-grid textarea{width:100%;border:1px solid #cfdce6;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font-weight:500}
+.plan{min-height:180px;background:#f5f8fb;color:#26465e;border:1px solid #dce6ee}
+@media(max-width:680px){.capstone-grid{grid-template-columns:1fr}.capstone-grid .wide{grid-column:auto}.course-nav{position:static;max-height:none;overflow:visible}}
