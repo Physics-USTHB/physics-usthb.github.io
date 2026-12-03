@@ -1,44 +1,80 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d1e36">
-  <meta name="description" content="Physics USTHB: guided tutorials, laboratory practicals, scientific machine learning, scientific English and a private browser-local LaTeX studio.">
-  <title>Physics USTHB — Learn, Experiment, Write</title>
+  <meta name="description" content="Physics USTHB brings together guided physics tutorials, laboratory practicals, scientific machine learning, scientific English and a private browser-local LaTeX studio.">
+  <meta property="og:title" content="Physics USTHB — Learn, Experiment, Compute, Write">
+  <meta property="og:description" content="A focused learning space for physics students: tutorials, laboratory practicals, scientific ML, scientific English and LaTeX tools.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://physics-usthb.github.io/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://physics-usthb.github.io/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/home.css">
+  <title>Physics USTHB — Learn, Experiment, Compute, Write</title>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="container header-inner">
-  <a class="brand" href="./"><span class="brand-symbol">Φ</span><span class="brand-text"><strong>Physics USTHB</strong><small>Interactive learning</small></span></a>
-  <nav class="top-nav"><a href="tutorials/">Tutorials</a><a href="practicums/">Lab Practicals</a><a href="scientific-ml/">Scientific ML</a><a href="english/">English</a><a href="latex/">LaTeX</a></nav>
-</div></header>
 
-<main id="main">
-<section class="hero"><div class="container hero-content">
-  <div class="eyebrow"><span class="eyebrow-dot"></span> An independent learning space for physics students</div>
-  <h1>Learn physics.<br><span>Experiment.</span> Write.</h1>
-  <p>Guided problem-solving tutorials, university physics laboratory practicals, scientific machine learning, scientific English and LaTeX writing tools — together in one place.</p>
-  <div class="hero-actions"><a class="button button-primary" href="tutorials/">Open Tutorials <span>↗</span></a><a class="button button-outline" href="practicums/">Open Lab Practicals <span>↗</span></a></div>
-  <div class="hero-details"><span><span class="indicator"></span> Built around the USTHB Physics learning pathway</span><span>Free to access</span></div>
-</div></section>
-
-<section id="paths" class="section paths-section"><div class="container">
-  <div class="section-heading"><div><p class="section-label">START HERE</p><h2>Choose what you want to do</h2></div><p>Five clear paths for studying, experimenting, scientific computing, communicating and writing physics.</p></div>
-  <div class="path-grid">
-    <a class="path-card" href="tutorials/"><span class="card-icon icon-tutorial">∑</span><span class="card-status status-ready"><span class="status-dot"></span> Geometrical Optics available</span><h3>Physics Tutorials</h3><p>Study USTHB-aligned lessons through source-audited problem classes. Each exercise starts with the theory needed to solve it, then offers visuals where useful, evaluation, worked solutions and mastery tracking.</p><span class="card-action">Choose a tutorial module <span>→</span></span></a>
-    <a class="path-card" href="practicums/"><span class="card-icon icon-labs">⚡</span><span class="card-status status-ready"><span class="status-dot"></span> Available now</span><h3>Lab Practicals</h3><p>Choose a physics module, run its USTHB-aligned practicals, take measurements, analyse results and prepare laboratory reports.</p><span class="card-action">Choose a lab module <span>→</span></span></a>
-    <a class="path-card" href="scientific-ml/"><span class="card-icon icon-ml">NN</span><span class="card-status status-ready"><span class="status-dot"></span> Full course · Units 0–18</span><h3>Scientific Machine Learning</h3><p>Build neural networks from first principles, then progress through autodiff, generalization, neural ODEs, PINNs, inverse problems, structure-aware models, neural operators and a research capstone.</p><span class="card-action">Start Neural Networks for Physicists <span>→</span></span></a>
-    <a class="path-card" href="english/"><span class="card-icon icon-english">Aa</span><span class="card-status status-building">A2 beta preview</span><h3>English for Physicists</h3><p>Build scientific English through reading, grammar, scientific language practice, self-recorded speaking and private formative reviews.</p><span class="card-action">Explore English <span>→</span></span></a>
-    <a class="path-card" href="latex/"><span class="card-icon icon-tex">{ }</span><span class="card-status status-ready"><span class="status-dot"></span> First release</span><h3>LaTeX Studio</h3><p>Write scientific documents, manage project files privately in your browser, import Prism ZIPs, compile locally and export your work.</p><span class="card-action">Open LaTeX Studio <span>→</span></span></a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="./" aria-label="Physics USTHB home">
+      <span class="brand-symbol" aria-hidden="true">Φ</span>
+      <span class="brand-text"><strong>Physics USTHB</strong><small>Interactive learning</small></span>
+    </a>
+    <span class="project-label">Independent educational project</span>
   </div>
-</div></section>
+</header>
+
+<main id="main" class="home-main">
+  <div class="container home-shell">
+    <section class="intro" aria-labelledby="home-title">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Built around the USTHB physics learning pathway</p>
+      <h1 id="home-title">Learn. Experiment.<br><span>Compute. Communicate. Write.</span></h1>
+      <p class="intro-copy">Five focused spaces for studying physics, doing laboratory work, building scientific computing skills and preparing technical documents.</p>
+    </section>
+
+    <nav class="path-grid" aria-label="Learning areas">
+      <a class="path-card path-tutorials" href="tutorials/">
+        <span class="card-top"><span class="card-icon" aria-hidden="true">∑</span><span class="card-kicker">Study</span></span>
+        <span class="card-body"><strong>Physics Tutorials</strong><span>Guided theory, exercises and worked solutions.</span></span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="path-card path-labs" href="practicums/">
+        <span class="card-top"><span class="card-icon" aria-hidden="true">⚡</span><span class="card-kicker">Experiment</span></span>
+        <span class="card-body"><strong>Lab Practicals</strong><span>Measurements, analysis and laboratory reports.</span></span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="path-card path-ml" href="scientific-ml/">
+        <span class="card-top"><span class="card-icon card-icon-ml" aria-hidden="true">NN</span><span class="card-kicker">Compute</span></span>
+        <span class="card-body"><strong>Scientific ML</strong><span>Neural networks and scientific machine learning for physicists.</span></span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="path-card path-english" href="english/">
+        <span class="card-top"><span class="card-icon card-icon-aa" aria-hidden="true">Aa</span><span class="card-kicker">Communicate</span></span>
+        <span class="card-body"><strong>English for Physicists</strong><span>Scientific reading, language practice and speaking.</span></span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="path-card path-latex" href="latex/">
+        <span class="card-top"><span class="card-icon card-icon-tex" aria-hidden="true">{ }</span><span class="card-kicker">Write</span></span>
+        <span class="card-body"><strong>LaTeX Studio</strong><span>Write, compile, manage and export scientific documents.</span></span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </div>
 </main>
 
-<footer class="site-footer"><div class="container footer-inner">
-  <span class="footer-brand"><span>Φ</span> Physics USTHB</span>
-  <p>Independent educational project. Not an official USTHB website unless formally adopted by the university.</p>
-  <span class="footer-links"><a href="privacy.html">Privacy</a> · <a href="https://github.com/Physics-USTHB/physics-usthb.github.io" target="_blank" rel="noopener">Source on GitHub ↗</a></span>
-</div></footer>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>Not an official USTHB website unless formally adopted by the university.</p>
+    <span class="footer-links"><a href="privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="https://github.com/Physics-USTHB/physics-usthb.github.io" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></span>
+  </div>
+</footer>
 </body>
 </html>
