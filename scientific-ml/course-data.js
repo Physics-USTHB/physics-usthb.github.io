@@ -114,7 +114,7 @@ window.SCIML_COURSE={
       workflow:["Match each PyTorch line to its from-scratch counterpart.","Predict which tensors receive gradients.","Inspect a minimal training loop and identify where data, model, loss and optimizer enter."],
       research:"Framework convenience should not hide numerical choices such as dtype, device, batching, scaling and reproducibility.",
       lab:"autodiff",q:"Why is optimizer.zero_grad() normally called before the next backward pass?",opts:["PyTorch gradients accumulate by default.","It randomizes the parameters.","It converts tensors to NumPy."],ans:0,
-      refs:[{label:"PyTorch automatic differentiation tutorial",url:"https://pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html"}]
+      refs:[{label:"PyTorch autograd mechanics",url:"https://docs.pytorch.org/docs/stable/notes/autograd.html"}]
     },
     {
       title:"Generalization, regularization & uncertainty",short:"Generalization",stage:"Scientific ML",time:"100–140 min",level:"Core scientific practice",
@@ -199,6 +199,7 @@ window.SCIML_COURSE={
       lab:"structure",q:"A Hamiltonian neural network obtains dynamics primarily by:",opts:["differentiating a learned Hamiltonian","classifying each time step independently","removing the energy function"],ans:0,
       refs:[
         {label:"Greydanus, Dzamba & Yosinski (2019), Hamiltonian Neural Networks",url:"https://papers.neurips.cc/paper/2019/hash/26cd8ecadce0d4efd6cc8a8725cbd1f8-Abstract.html"},
+        {label:"Cranmer et al. (2020), Lagrangian Neural Networks",url:"https://arxiv.org/abs/2003.04630"},
         {label:"Sanchez-Gonzalez et al. (2020), Graph Network Simulators",url:"https://proceedings.mlr.press/v119/sanchez-gonzalez20a.html"}
       ]
     },
