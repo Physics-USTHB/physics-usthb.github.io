@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   physics:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -25,16 +25,17 @@ jobs:
             node "tutorials/vibrations/chapter$n.test.cjs" || exit 1
           done
   browser-chapter1:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Install browser test dependency
         run: |
-          python -m pip install --user playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          python3 -m venv .browser-venv
+          .browser-venv/bin/python -m pip install playwright==1.51.0
+          .browser-venv/bin/python -m playwright install --with-deps chromium
       - name: Run Chapter 1 browser acceptance
-        run: python tutorials/vibrations/chapter1.browser.test.py
+        run: .browser-venv/bin/python tutorials/vibrations/chapter1.browser.test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,16 +44,17 @@ jobs:
           if-no-files-found: ignore
 
   browser-chapter2:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install browser test dependency
         run: |
-          python -m pip install --user playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          python3 -m venv .browser-venv
+          .browser-venv/bin/python -m pip install playwright==1.51.0
+          .browser-venv/bin/python -m playwright install --with-deps chromium
       - name: Run Chapter 2 browser acceptance
-        run: python tutorials/vibrations/chapter2.browser.test.py
+        run: .browser-venv/bin/python tutorials/vibrations/chapter2.browser.test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -61,16 +63,17 @@ jobs:
           if-no-files-found: ignore
 
   browser-chapter3:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install browser test dependency
         run: |
-          python -m pip install --user playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          python3 -m venv .browser-venv
+          .browser-venv/bin/python -m pip install playwright==1.51.0
+          .browser-venv/bin/python -m playwright install --with-deps chromium
       - name: Run Chapter 3 browser acceptance
-        run: python tutorials/vibrations/chapter3.browser.test.py
+        run: .browser-venv/bin/python tutorials/vibrations/chapter3.browser.test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -79,16 +82,17 @@ jobs:
           if-no-files-found: ignore
 
   browser-chapter4:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install browser test dependency
         run: |
-          python -m pip install --user playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          python3 -m venv .browser-venv
+          .browser-venv/bin/python -m pip install playwright==1.51.0
+          .browser-venv/bin/python -m playwright install --with-deps chromium
       - name: Run Chapter 4 browser acceptance
-        run: python tutorials/vibrations/chapter4.browser.test.py
+        run: .browser-venv/bin/python tutorials/vibrations/chapter4.browser.test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -97,16 +101,17 @@ jobs:
           if-no-files-found: ignore
 
   browser-chapter5:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install browser test dependency
         run: |
-          python -m pip install --user playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          python3 -m venv .browser-venv
+          .browser-venv/bin/python -m pip install playwright==1.51.0
+          .browser-venv/bin/python -m playwright install --with-deps chromium
       - name: Run Chapter 5 browser acceptance
-        run: python tutorials/vibrations/chapter5.browser.test.py
+        run: .browser-venv/bin/python tutorials/vibrations/chapter5.browser.test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
