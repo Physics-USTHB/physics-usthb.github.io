@@ -23,7 +23,7 @@ function runChapter2Tests(files){
     assert(row.every(Number.isFinite),e.id+' finite time response');
     assert(row[3]>=-1e-8,e.id+' nonnegative energy');
     if(i){assert(row[0]>rows[i-1][0],e.id+' increasing time');assert(row[3]<=rows[i-1][3]+Math.max(1e-9,Math.abs(E0)*2e-6),e.id+' no energy creation')}
-    if((!a.kind&&a.c===0)||['pendulum','duffing','iso','nonlinear'].includes(a.kind))maxEnergyDrift=Math.max(maxEnergyDrift,Math.abs(row[3]-E0)/Math.max(1e-12,Math.abs(E0)));
+    if((!a.kind&&a.c===0)||['pendulum','duffing','iso','nonlinear','well'].includes(a.kind))maxEnergyDrift=Math.max(maxEnergyDrift,Math.abs(row[3]-E0)/Math.max(1e-12,Math.abs(E0)));
    }
    if(a.kind==='dry')assert(Math.abs(rows.at(-1)[1])<=a.F/a.k+1e-10||Math.abs(rows.at(-1)[3])<=E0+1e-10,'dry friction does not gain energy');
   }
@@ -151,7 +151,26 @@ function runChapter2Tests(files){
  assert(near(Math.hypot(d57.x,(d57.v+a57*d57.x)/wd57),p57.A*Math.hypot(1,a57/wd57)),'correct envelope prefactor');auditChecks++;
  assert(buildTrace(d57).duration>=3*p57.half,'envelope window');auditChecks++;
  for(const x of [-.01,.01])for(const eta of [-2,2]){assert(10/1200+.5*(x+eta*x*x/2)>0,'positive immersed volume at worst-case bounds');auditChecks++}
- for(const v of [.5,Math.sqrt(5),4]){const p={m:2,k:40,a:.5,v},a=get(9).solve(p);assert(near(a[3],v<=Math.sqrt(5)?v/Math.sqrt(20):0)&&near(a[4],Math.sqrt(Math.max(0,v*v-5))),'escape checkpoints');auditChecks++}
+ for(const v of [.5,Math.sqrt(5),4]){const p={m:2,k:40,a:.5,v},a=get(9).solve(p);assert(near(a[3],v<=Math.sqrt(5)?v/Math.sqrt(20):0)&&near(a[4],v<=Math.sqrt(5)?0:Math.sqrt((v-Math.sqrt(5))*(v+Math.sqrt(5)))),'escape checkpoints');auditChecks++}
+ // Independently check finite-well trajectories in each of the three energy regimes.
+ for(const v of [.5,Math.sqrt(5),4]){
+  const e=get(9),p={...base(e),m:2,k:40,a:.5,v},d=e.motion(p),tr=buildTrace(d),rows=tr.series[0].rows,w=Math.sqrt(20),vc=.5*w;
+  const E0=.5*p.m*v*v;
+  assert(rows.every(row=>near(row[3],E0,1e-9)),'finite-well conserved energy');
+  if(v<vc){assert(rows.every(row=>Math.abs(row[1])<=p.a),'bound motion stays inside well');}
+  else if(v===vc){assert(near(rows.at(-1)[1],p.a)&&rows.at(-1)[2]===0,'threshold rest convention');}
+  else{const tc=Math.asin(vc/v)/w,u=Math.sqrt((v-vc)*(v+vc));assert(near(rows.at(-1)[2],u)&&near(rows.at(-1)[1],p.a+u*(tr.duration-tc)),'uniform escape motion');}
+  auditChecks++;
+ }
+ // Verify positive spring extension and hanging rope tension at every oscillation phase for extreme parameters.
+ const e23=get(23);
+ for(const m of [1,6])for(const k of [10,100])for(const a of [.2,.5])for(const b of [.3,.7])for(const I of [.1,1]){
+  const p={...base(e23),m,k,a,b,I},d=e23.motion(p),J=I+m*a*a,ze=m*9.81*a/(k*b);
+  assert(ze-b*Math.abs(d.x)>0,'spring rope remains in tension');
+  assert(m*(9.81-a*k*b*b*Math.abs(d.x)/J)>0,'hanging rope remains in tension');auditChecks++;
+ }
+ const e37=get(37),p37={...base(e37),theta:15},d37=e37.motion(p37),tr37=buildTrace(d37);
+ assert(d37.kind==='pendulum'&&d37.period>e37.solve(p37)[0]&&near(tr37.series[0].rows[0][1],15*Math.PI/180),'exact circular-guide trajectory');auditChecks++;
  location.hash='#V02-60';window.fire('hashchange');$('notes').value='Private notes';location.hash='#problem';window.fire('hashchange');assert($('number').textContent.startsWith('V02-60')&&$('notes').value==='Private notes','fragment preserves notes');auditChecks++;
  $('sweep').value='0';$('sweep').fire('change');assert($('graph').querySelectorAll('circle').length===4,'three model points and selected point');auditChecks++;
 
