@@ -1,5 +1,11 @@
 name: Vibrations tutorial verification
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'tutorials/vibrations/**'
+      - 'tutorials/index.html'
+      - '.github/workflows/vibrations-verification.yml'
   pull_request:
     paths:
       - 'tutorials/vibrations/**'
