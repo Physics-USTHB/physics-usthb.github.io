@@ -141,7 +141,7 @@ function drawPhysical2(idx){
   node(svg,'circle',{cx:X,cy:101,r:10,fill:'#14748d'});text(svg,160,28,'Finite-well coordinate',{'text-anchor':'middle'});text(svg,160,167,'x = '+format(x)+' m',{'text-anchor':'middle'});
   note.textContent='Dashed lines mark the well boundaries ±a; position is scaled to include any escaping trajectory. The energy graph gives the conserved total energy.';
  }else if(n===23){
-  const q=series[0].rows[idx][1],J=p.I+p.m*p.a*p.a,ze=p.m*G*p.a/(p.k*p.b),R=45,rr=R*Math.min(p.a,p.b)/Math.max(p.a,p.b),rA=p.a>=p.b?R:rr,rB=p.b>=p.a?R:rr,g=23/Math.max(1e-8,...series[0].rows.map(r=>Math.abs(r[1])));
+  const q=series[0].rows[idx][1],J=p.I+p.m*p.a*p.a,ze=p.m*G*p.a/(p.k*p.b),R=45,rr=R*Math.min(p.a,p.b)/Math.max(p.a,p.b),rA=p.a>=p.b?R:rr,rB=p.b>=p.a?R:rr,g=23/(Math.max(1,p.b/p.a)*Math.max(1e-8,...series[0].rows.map(r=>Math.abs(r[1]))));
   node(svg,'circle',{cx:160,cy:52,r:R,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});node(svg,'circle',{cx:160,cy:52,r:rr,fill:'none',stroke:'#647a8a'});line(svg,160,52,160+R*Math.sin(q),52-R*Math.cos(q),'#14748d',2);
   const X=160-rA,Y=129+g*q,xx=160+rB,yy=116-g*q*p.b/p.a;
   line(svg,X,52,X,Y-14);block(X,Y,'m');line(svg,xx,52,xx,yy);connector(svg,'S',xx,yy,xx,185,'k');line(svg,xx-25,185,xx+25,185,'#647a8a',3);
