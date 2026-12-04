@@ -162,13 +162,13 @@ function drawPhysical3(row){
   if(n===26||n===27||n===29)text(svg,165,187,'Separate support paths',{'text-anchor':'middle'});
   note.textContent='Base-excited motion: '+(relative?'the displayed mass position is x=u+y, not u alone.':'the displayed mass position is absolute.')+' Common amplified displacement scale. The orange damper and spring follow their specified supports.';
  }else if(n===20||n===30){
-  const O=[165+(n===30?20*Math.cos(d.Om*t):0),35],P=lineAt(...O,q,115);line(svg,O[0]-30,O[1],O[0]+30,O[1],'#647a8a',3);line(svg,...O,...P,'#14748d',n===20?5:2);if(n===30){circle(...P,9)}else{node(svg,'circle',{cx:(O[0]+P[0])/2,cy:(O[1]+P[1])/2,r:4,fill:'#a66d23'});forceArrow(P[0],P[1],35*fs*Math.cos(q),-35*fs*Math.sin(q))}
+  const O=[165+(n===30?20*Math.cos(d.Om*t):0),95],P=lineAt(...O,q,75);line(svg,O[0]-30,O[1],O[0]+30,O[1],'#647a8a',3);line(svg,...O,...P,'#14748d',n===20?5:2);if(n===30){circle(...P,9)}else{node(svg,'circle',{cx:(O[0]+P[0])/2,cy:(O[1]+P[1])/2,r:4,fill:'#a66d23'});forceArrow(P[0],P[1],35*fs*Math.cos(q),-35*fs*Math.sin(q))}
   note.textContent='Illustrative pendulum geometry; angles are the calculated radians. Large amplitudes invalidate the linear small-angle model.';
  }else if(d.unit==='rad'){
   const rot=(x,r,a,label)=>{circle(x,90,r);const P=lineAt(x,90,a,r-4);line(svg,x,90,...P,'#14748d',3);text(svg,x,90+r+18,label,{'text-anchor':'middle'})};
   if(n===25){const r2=45/Math.max(1,p.n),r1=p.n*r2;rot(110,r1,q,'θ₁');rot(110+r1+r2,r2,-p.n*q,'θ₂');}
   else if(n===24){const R=45,r=R*Math.min(p.a,p.b)/Math.max(p.a,p.b);rot(165,R,q,'θ');node(svg,'circle',{cx:165,cy:90,r,fill:'none',stroke:'#647a8a'});text(svg,165,177,'aθ = '+format(p.a*q)+' m',{'text-anchor':'middle'})}
-  else if(n===2||n===21){const a=Math.max(p.a||0,p.b||0,p.d||0,.1),O=[70,90],P=[70+125*Math.cos(q),90+125*Math.sin(q)];line(svg,...O,...P,'#14748d',5);circle(...O,5);text(svg,70,68,'O');text(svg,175,175,'θ = '+format(q)+' rad');}
+  else if(n===2||n===21){const O=[165,95],P=[165+70*Math.cos(q),95+70*Math.sin(q)];line(svg,...O,...P,'#14748d',5);circle(...O,5);text(svg,165,73,'O');text(svg,165,188,'θ = '+format(q)+' rad',{'text-anchor':'middle'});}
   else rot(165,58,q,'θ');
   note.textContent='Calculated angular-coordinate indicator; geometry is illustrative. For gears the second angle obeys the signed gear ratio.';
  }else if(n===5||n===32){
@@ -186,10 +186,9 @@ function drawPhysical3(row){
   const X=185+g*q,rolling=n===22||n===23;
   line(svg,12,125,318,125,'#647a8a',3);line(svg,12,55,12,125,'#647a8a',3);connector(svg,'S',12,90,X-24,90,'k');
   if(d.c>0)connector(svg,'H',12,106,X-24,106,'c');
-  if(rolling){circle(X,101,24);const a=-q/(p.R||.5);line(svg,X,101,X+21*Math.sin(a),101-21*Math.cos(a),'#14748d',2)}else block(X,90,'m');
-  if(n!==45)forceArrow(X,48,40*fs,0);
-  if(n===23)line(svg,X,77,300,77);
-  note.textContent=n===45?'Free response after the impulse; no applied force for t>0.':'Amplified equivalent-coordinate motion and generalized force direction. The static schematic defines the actual mechanical connections.';
+  if(rolling){circle(X,101,24);const a=-q/p.R;line(svg,X,101,X+21*Math.sin(a),101-21*Math.cos(a),'#14748d',2)}else block(X,90,'m');
+  if(n===23){line(svg,X,77,300,77);forceArrow(270,65,35*fs,0)}else if(n!==45)forceArrow(X,48,40*fs,0);
+  note.textContent=n===45?'Free response after the impulse; no applied force for t>0.':n===23?'The rope at the top carries an incremental tension about a preload; the indicated harmonic variation is signed. The generalized force is twice that variation. Motion is amplified.':'Amplified equivalent-coordinate motion and generalized force direction. The static schematic defines the actual mechanical connections.';
  }
 }
 function tickMotion(now){
