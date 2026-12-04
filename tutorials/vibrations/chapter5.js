@@ -57,7 +57,7 @@ function axes(svg,xb,yb,xlabel,ylabel,{width=320,height=235}={}){
 
 
 function drawDiagram(){
- const svg=$('diagram');$('potentialGraph').hidden=true;svg.setAttribute('viewBox','0 0 320 235');svg.replaceChildren();node(svg,'title',{id:'diagramTitle'},ex.title);node(svg,'desc',{id:'diagramDesc'},'Configuration for '+ex.title);
+ const svg=$('diagram');$('potentialGraph').setAttribute('hidden','');svg.setAttribute('viewBox','0 0 320 235');svg.replaceChildren();node(svg,'title',{id:'diagramTitle'},ex.title);node(svg,'desc',{id:'diagramDesc'},'Configuration for '+ex.title);
  schematic(svg,ex.diagram);$('diagramNote').textContent='Original illustrative schematic. The statement defines the coordinate signs, constraints and physical parameters.';
 }
 function matString(a){return '['+format(a[0])+', '+format(a[1])+'; '+format(a[1])+', '+format(a[2])+']'}
@@ -85,17 +85,24 @@ function updateMotion(){
  trace=trace5(d,Q&&choice==='steady'?'steady':'rest');
  $('motionTime').max=String(trace.rows.length-1);
  $('motionNote').textContent=!Q?'At this singular undamped frequency the selected input drives a resonant mode. No bounded harmonic solution exists; playback integrates the motion from rest.':choice==='steady'?'Exact harmonic particular motion initialized in its stationary state. In an undamped system other initial conditions retain free motion.':'Full coupled RK4 response from rest, including the free transient. Energy can increase due to external work; for prescribed supports, plotted energy is the quadratic equivalent-coordinate energy.';
+ if(d.mounts)$('motionNote').textContent+=' Select physical energy or physical input and dissipation to include the work of moving supports.';
+ if(ex.id==='V05-19'){const reactions=trace.rows.map(r=>(p.ms+p.mu)*G+p.kt*(r[2]-p.Y*Math.cos(d.Om*r[0]))+p.cu*(r[4]+p.Y*d.Om*Math.sin(d.Om*r[0]))),minimum=Math.min(...reactions);$('motionNote').textContent+=' Minimum sampled tire reaction: '+format(minimum)+' N. '+(minimum<=0?'Contact is lost in the linear prediction; this is not a valid unilateral road-contact trajectory.':'Sampled reactions are positive; this is not a proof of continuous contact between samples.')}
  $('motionLegend').replaceChildren();drawMotion();
 }
 function updateFrequency(){
- const d=ex.build(p),mode=$('frequencyPlot').value||'amp1',i=mode.endsWith('2')?1:0,phase=mode.startsWith('phase'),power=mode==='power',samples=sweep5(ex,p);
- const val=(w,q)=>!q?null:power?power5({...d,Om:w},q):phase?(zn5(q[i])<=1e-12?null:phase5(q[i])):zn5(q[i]);
+ const d=ex.build(p),absorber=[21,22,23,24,26,27,39].includes(Number(ex.id.slice(-2)));
+ let mode=$('frequencyPlot').value||'amp1';if(mode==='ratio'&&!absorber){mode='amp1';$('frequencyPlot').value=mode}
+ for(const o of $('frequencyPlot').querySelectorAll('option'))if(o.value==='ratio')o.disabled=!absorber;
+ const i=mode.endsWith('2')?1:0,phase=mode.startsWith('phase'),power=mode==='power',physical=mode==='physical',ratio=mode==='ratio',samples=sweep5(ex,p);
+ const bare=w=>zd5(d.f[0],[p.k-p.m*w*w,w*(p.c||((p.b||0)*p.m))]);
+ const val=(w,q)=>!q?null:physical?physicalMean5({...d,Om:w},q):ratio?(bare(w)?zn5(q[0])/zn5(bare(w)):0):power?power5({...d,Om:w},q):phase?(zn5(q[i])<=1e-12?null:phase5(q[i])):zn5(q[i]);
  const rows=samples.map(s=>[s.w,val(s.w,s.q)]),valid=rows.filter(r=>r[1]!==null&&Number.isFinite(r[1]));
  const svg=$('frequencyGraph');svg.replaceChildren();node(svg,'title',{},'Coupled frequency response');
- const label=power?'Equivalent-coordinate loss (W)':d.names[i]+(phase?' phase (°)':' amplitude ('+d.units[i]+')');
- const hi=Math.max(...valid.map(r=>r[1]),1e-12),yb=phase?[-180,180]:[0,hi*1.08],xmax=rows.at(-1)[0];
+ const label=physical?'Physical mean dissipation (W)':ratio?'Primary amplitude / bare amplitude':power?'Equivalent-coordinate loss (W)':d.names[i]+(phase?' phase (°)':' amplitude ('+d.units[i]+')');
+ const hi=Math.max(...valid.map(r=>r[1]),ratio?1:1e-12),yb=phase?[-180,180]:[0,hi*1.08],xmax=rows.at(-1)[0];
  const {sx,sy}=axes(svg,[0,xmax],yb,'Excitation Ω (rad/s)',label,{width:330,height:235});
  for(const w of modes2(d).w){line(svg,sx(w),29,sx(w),192,'#8798a4',1,'3 3')}
+ if(ratio)line(svg,sx(0),sy(1),sx(xmax),sy(1),'#8798a4',1,'4 4');
  let pts=[],last=null;
  function flush(){if(pts.length>1)poly(svg,pts,'#14748d',2);pts=[]}
  for(const [w,v] of rows){
@@ -104,29 +111,33 @@ function updateFrequency(){
   pts.push([sx(w),sy(v)]);last=v;
  }flush();
  const Q=phasor5(d),v=val(d.Om,Q);
- if(v!==null){node(svg,'circle',{cx:sx(d.Om),cy:sy(v),r:5,fill:'#a66d23',stroke:'white','stroke-width':1});}
+ if(v!==null&&Number.isFinite(v)){node(svg,'circle',{cx:sx(d.Om),cy:sy(v),r:5,fill:'#a66d23',stroke:'white','stroke-width':1});}
  $('frequencyReadout').textContent='Selected Ω = '+format(d.Om)+' rad/s. '+(!Q?'Singular dynamic stiffness: no bounded response is assigned.':v===null?'Phase undefined at zero amplitude.':label+' = '+format(v))+'. '+(power?'For moving supports this is the equivalent-coordinate quadratic loss, not the physical mount dissipation relative to the moving support.':'');
+ const read=[0,1].map(i=>{const b=element('div',undefined,'result'),unit=d.units[i],a=Q&&Q[i];b.append(element('small',d.names[i]+' harmonic phasor'),element('strong',a?format(a[0])+' '+(a[1]<0?'−':'+')+' '+format(Math.abs(a[1]))+'i '+unit:'Undefined'),element('small',a?'Amplitude '+format(zn5(a))+' '+unit+' · phase '+(zn5(a)<=1e-12?'undefined':format(phase5(a))+'°'):'Driven resonant mode'));return b});
+ $('phasorReadout').replaceChildren(...read);
 }
 $('frequencyPlot').addEventListener('change',updateFrequency);
 function drawMotion(){
  if(!trace)return;
  const svg=$('motionGraph'),mode=$('motionPlot').value||'q1',d=trace.model,rows=trace.rows,phase=mode.startsWith('phase'),i=mode.endsWith('2')?1:0,u=d.units[i],rate=u==='C'?'A':u+'/s';
  let sets,xlabel,ylabel;
- if(mode==='energy'){sets=[5,6,7].map(j=>rows.map(r=>[r[0],r[j]]));xlabel='Time (s)';ylabel='Energy (J)'}
+ if(mode==='energy'){sets=[5,6,7].map(j=>rows.map(r=>[r[0],r[j]]));xlabel='Time (s)';ylabel='Quadratic coordinate energy (J)'}
+ else if(mode==='physicalEnergy'||mode==='balance'){const b=rows.map(r=>balance5(d,r[0],r.slice(1,3),r.slice(3,5)));sets=mode==='balance'?['input','loss'].map(k=>rows.map((r,j)=>[r[0],b[j][k]])):[rows.map((r,j)=>[r[0],b[j].energy])];xlabel='Time (s)';ylabel=mode==='balance'?'Power (W)':'Physical energy (J)'}
+ else if(mode==='compare'){const same=d.units[0]===d.units[1],scale=[0,1].map(i=>same?1:Math.max(1e-12,...rows.map(r=>Math.abs(r[1+i]))));sets=[0,1].map(i=>rows.map(r=>[r[0],r[1+i]/scale[i]]));xlabel='Time (s)';ylabel=same?'Coordinates ('+d.units[0]+')':'Coordinates / separate peak magnitudes'}
  else if(phase){sets=[rows.map(r=>[r[1+i],r[3+i]])];xlabel=d.names[i]+' ('+u+')';ylabel='Rate ('+rate+')'}
  else {const j=mode.startsWith('v')?3+i:1+i;sets=[rows.map(r=>[r[0],r[j]])];xlabel='Time (s)';ylabel=mode.startsWith('v')?'Rate of '+d.names[i]+' ('+rate+')':d.names[i]+' ('+u+')'}
  const points=sets.flat(),xb=phase?bounds(points.map(a=>a[0])):[0,trace.duration],yb=bounds(points.map(a=>a[1]));
  svg.replaceChildren();node(svg,'title',{},ylabel+' versus '+xlabel);
  const {sx,sy}=axes(svg,xb,yb,xlabel,ylabel,{width:330,height:235});motionAxis={sx,sy,mode,sets};
  sets.forEach((set,j)=>poly(svg,set.map(([x,y])=>[sx(x),sy(y)]),palette[j],2));
- $('motionLegend').replaceChildren(...(mode==='energy'?['Kinetic','Potential','Total']: [ylabel]).map((s,j)=>{const tag=element('span',s);tag.style.color=palette[j];return tag}));
+ $('motionLegend').replaceChildren(...(mode==='energy'?['Kinetic','Potential','Total']:mode==='balance'?['Input power','Dissipated power']:mode==='compare'?d.names:[ylabel]).map((s,j)=>{const tag=element('span',s);tag.style.color=palette[j];return tag}));
  motionCursor=node(svg,'g');drawMotionCursor();
 }
 
 function drawPhysical(row){
  const svg=$('physicalMotion'),note=$('physicalMotionNote'),n=Number(ex.id.slice(-2)),d=trace.model;
  const chains=[3,4,5,6,7,8,9,16,20,25,28,29,30,31,36,37,38],absorbers=[21,22,23,24,26,27,39];
- const known=chains.includes(n)||absorbers.includes(n)||[2,12,13,14,15,18,19,40].includes(n);
+ const known=chains.includes(n)||absorbers.includes(n)||[1,2,10,11,12,13,14,15,17,18,19,34,35,40].includes(n);
  if(known)svg.removeAttribute('hidden');else svg.setAttribute('hidden','');note.hidden=!known;svg.replaceChildren();if(!known)return;
  node(svg,'title',{},'Illustrative moving physical configuration');
  const q1=row[1],q2=row[2],max=Math.max(.001,...trace.rows.map(r=>Math.max(Math.abs(r[1]),Math.abs(r[2])))),gain=20/max;
@@ -144,20 +155,30 @@ function drawPhysical(row){
   connector(svg,'S',x+23,cy,y-23,cy,isA?'k_a':'k_c');
   if(d.C[1]<0)connector(svg,'H',x+23,cy+13,y-23,cy+13,'');
   const g1=d.C[0]+d.C[1],g2=d.C[2]+d.C[1];if(g1>0)connector(svg,'H',14,cy+13,x-23,cy+13,'');if(g2>0&&!isA)connector(svg,'H',y+23,cy+13,316,cy+13,'');
-  const F=forceAt5(d,row[0]),fm=Math.max(1e-12,...d.f.map(zn5));for(const [j,X] of [x,y].entries()){arrow(svg,X,46,X+40*F[j]/fm,46,'#a66d23');text(svg,X-9,31,'F'+(j+1))}
+  const F=forceAt5(d,row[0]),fm=Math.max(1e-12,...d.f.map(zn5));for(const [j,X] of [x,y].entries()){if(Math.abs(F[j])>1e-6*fm){arrow(svg,X,46,X+40*F[j]/fm,46,'#a66d23');text(svg,X-9,31,'F'+(j+1))}}
   note.textContent='Amplified displacement and instantaneous force direction. Springs and dampers are schematic; rolling rotation uses the drawing scale.';
  }else if([2,12,13].includes(n)){
-  if(n===2){line(svg,35,20,295,20);pivot(90,20);pivot(240,20);const a=rod(90,20,116,q1),b=rod(240,20,116,q2);ball(...a,'1');ball(...b,'2');connector(svg,'S',...a,...b,'k_c')}
-  else if(n===12){pivot(155,12);const a=rod(155,12,69,q1),b=rod(...a,69,q2);ball(...a,'1');ball(...b,'2')}
+  if(n===2){line(svg,35,20,295,20);pivot(90,20);pivot(240,20);const scale=116/Math.max(p.l1,p.l2),a=rod(90,20,scale*p.l1,q1),b=rod(240,20,scale*p.l2,q2);ball(...a,'1');ball(...b,'2');connector(svg,'S',...a,...b,'k_c')}
+  else if(n===12){pivot(155,12);const scale=135/(p.l1+p.l2),a=rod(155,18,scale*p.l1,q1),b=rod(...a,scale*p.l2,q2);ball(...a,'1');ball(...b,'2')}
   else{const x=155+gain*q1;ground(58);block(x,37,'M',72,30);connector(svg,'S',12,37,x-36,37,'k');pivot(x,54);ball(...rod(x,54,105,q2),'m')}
   note.textContent='Illustrative pendulum motion with calculated angular coordinates in radians. The small-angle model is reliable only at small amplitudes; cart motion is amplified.';
  }else if([14,15].includes(n)){
-  for(const [i,X] of [96,234].entries()){node(svg,'circle',{cx:X,cy:88,r:47,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,88,X+43*Math.sin(row[i+1]),88-43*Math.cos(row[i+1]),palette[i],3);pivot(X,88);text(svg,X-12,149,'θ'+(i+1))}
+  for(const [i,X] of [96,234].entries()){node(svg,'circle',{cx:X,cy:88,r:47,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,88,X-43*Math.sin(row[i+1]),88-43*Math.cos(row[i+1]),palette[i],3);pivot(X,88);text(svg,X-12,149,'θ'+(i+1))}
   line(svg,143,88,187,88);note.textContent='Rotor angular indicators; the shaft or gear mesh is shown schematically, not as a rigid gear constraint.';
+  }else if([10,11,35].includes(n)){
+  const y1=p.Y*Math.cos(d.Om*row[0]),y2=p.Y*Math.cos(d.Om*row[0]+(n===11?rad(p.psi):0)),g=20/(max+p.Y),x=98+g*(q1+(n===35?y1:0)),y=232+g*(q2+(n===35?y2:0)),L=14+g*y1,R=316+g*y2;
+  block(x,100,'m₁');block(y,100,'m₂');connector(svg,'S',L,94,x-22,94,'k₁');connector(svg,'H',L,113,x-22,113,'c₁');connector(svg,'S',x+22,100,y-22,100,'k_c');connector(svg,'S',y+22,94,R,94,'k₂');connector(svg,'H',y+22,113,R,113,'c₂');line(svg,L,58,L,135,'#647a8a',3);line(svg,R,58,R,135,'#647a8a',3);ground(135);note.textContent='Moving base paths and absolute mass positions. '+(n===35?'The plotted relative coordinates are converted by xᵢ=uᵢ+y.':'The supports move with the specified phase difference.');
+ }else if(n===1||n===17){
+  const vertical=n===1,O=vertical?[205,45]:[245,92],R=35,P=[O[0]+R*Math.sin(q2),O[1]-R*Math.cos(q2)];node(svg,'circle',{cx:O[0],cy:O[1],r:R,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,...O,...P,'#14748d',2);pivot(...O);
+  if(vertical){const Y=126+gain*q1,X=O[0]-R;block(X,Y,'m');line(svg,X,O[1],X,77);connector(svg,'S',X,77,X,Y-18,'k_c');connector(svg,'S',X,Y+18,X,173,'k₁');ground(173)}
+  else{const X=90+gain*q1;block(X,112,'m');connector(svg,'S',12,112,X-22,112,'k₁');connector(svg,'S',X+22,112,O[0]-R,112,'k_c');ground(135)}
+  note.textContent='Calculated compliant extension x−Rθ = '+format(q1-p.R*q2)+' m. Rotor and block are independent; connection geometry is schematic.';
+ }else if(n===34){
+  const Y=80-gain*q1,Y2=80+gain*q1,yp=97-gain*q2;poly(svg,[[30,25],[30,146],[130,146],[130,25]],'#647a8a',3);poly(svg,[[50,25],[50,126],[110,126],[110,25]],'#647a8a',3);poly(svg,[[40,Y2],[40,136],[120,136],[120,Y]],'#14748d',8);line(svg,111,Y,129,Y,'#a66d23',3);line(svg,120,Y,220,Y);connector(svg,'S',220,Y,220,yp+18,'k_c');block(220,yp,'m');connector(svg,'S',220,yp-18,220,12,'k');note.textContent='The liquid surfaces move oppositely, and the piston responds to the harmonic force; drawing uses an amplified scale.';
  }else if(n===19){
-  const y1=37+gain*q1,y2=103+gain*q2,road=152+gain*p.Y*Math.cos(d.Om*row[0]);block(165,y1,'m_s',100,24);block(165,y2,'m_u',65,22);connector(svg,'S',165,y1+12,165,y2-11,'k_s');connector(svg,'S',165,y2+11,165,road,'k_t');ground(road);note.textContent='Illustrative sprung mass, wheel and moving road; common amplified displacement scale.';
+  const g=15/(max+p.Y),y1=37+g*q1,y2=103+g*q2,road=152+g*p.Y*Math.cos(d.Om*row[0]);block(165,y1,'m_s',100,24);block(165,y2,'m_u',65,22);connector(svg,'S',165,y1+12,165,y2-11,'k_s');connector(svg,'S',165,y2+11,165,road,'k_t');ground(road);note.textContent='Illustrative sprung mass, wheel and moving road; common amplified displacement scale.';
  }else{
-  const cy=64+gain*q1,dy=Math.max(-32,Math.min(32,q2*75)),a=[65,cy-dy],b=[265,cy+dy];poly(svg,[[a[0],a[1]-12],[b[0],b[1]-12],[b[0],b[1]+12],[a[0],a[1]+12],[a[0],a[1]-12]],'#14748d',3);
+  const cy=64+gain*q1,ar=p.a,br=n===40?p.b:p.a,scale=90/Math.max(ar,br),tilt=Math.max(-.3,Math.min(.3,q2)),a=[165-scale*ar,cy-scale*ar*tilt],b=[165+scale*br,cy+scale*br*tilt];poly(svg,[[a[0],a[1]-12],[b[0],b[1]-12],[b[0],b[1]+12],[a[0],a[1]+12],[a[0],a[1]-12]],'#14748d',3);
   for(const [j,A] of [a,b].entries()){const base=150+(n===40?gain*p.Y*Math.cos(d.Om*row[0]+(j?rad(p.psi):0)):0);connector(svg,'S',A[0],A[1]+12,A[0],base,'k'+(j+1));line(svg,A[0]-35,base,A[0]+35,base,'#647a8a',3)}
   note.textContent='Illustrative heave/pitch configuration, with amplified translation and bounded tilt.';
  }
@@ -177,7 +198,7 @@ function drawMotionCursor(){
  if(!mode.startsWith('phase'))line(motionCursor,sx(row[0]),29,sx(row[0]),192,'#8798a4',1,'3 3');
  for(const [i,set] of sets.entries()){const xy=set[idx];node(motionCursor,'circle',{cx:sx(xy[0]),cy:sy(xy[1]),r:4.5,fill:palette[i],stroke:'white','stroke-width':1.2})}
  const boxes=[0,1].map(i=>{const box=element('div',undefined,'result'),unit=d.units[i];box.append(element('small',d.names[i]),element('strong',format(row[1+i])+' '+unit),element('small','Rate: '+format(row[3+i])+' '+(unit==='C'?'A':unit+'/s')));return box});
- const box=element('div',undefined,'result');box.append(element('small','Total energy'),element('strong',format(row[7])+' J'),element('small','T = '+format(row[5])+' J · U = '+format(row[6])+' J'));boxes.push(box);
+ const box=element('div',undefined,'result');box.append(element('small','Quadratic coordinate energy'),element('strong',format(row[7])+' J'),element('small','T = '+format(row[5])+' J · U = '+format(row[6])+' J'));boxes.push(box);
  $('motionReadout').replaceChildren(...boxes);drawState(row);
 }
 $('initialMode').addEventListener('change',updateMotion);
@@ -218,7 +239,7 @@ function option(text,value){const o=element('option',text);o.value=String(value)
 function load(id){
  stopMotion();if(ex)noteMemory[ex.id]=$('notes').value;ex=exercises.find(e=>e.id===id)||exercises[0];p=Object.fromEntries(ex.params.map(d=>[d.key,d.value]));
  $('number').textContent=ex.id+' · '+ex.level;$('title').textContent=ex.title;$('statement').textContent=ex.statement;$('theory').textContent=ex.theory;$('notes').value=noteMemory[ex.id]||'';
- populateList('questions',ex.questions);populateList('steps',ex.solution);$('solution').open=false;$('explore').open=false;$('motionDetails').open=false;$('modeDetails').open=false;$('frequencyDetails').open=false;$('initialMode').value='rest';
+ populateList('questions',ex.questions);populateList('steps',ex.solution);$('solution').open=false;$('explore').open=false;$('motionDetails').open=false;$('modeDetails').open=false;$('frequencyDetails').open=false;$('initialMode').value='rest';$('frequencyPlot').value='amp1';
  const hints=[ex.theory,ex.solution[0],ex.solution[1]];
  $('hints').replaceChildren(...hints.map((s,i)=>{const d=element('details');d.append(element('summary',['Hint 1 — Modelling principle','Hint 2 — Coordinates and energy','Hint 3 — Next derivation step'][i]),element('p',s));return d}));
  $('params').replaceChildren(...ex.params.map(d=>{const div=element('div',undefined,'parameter'),label=element('label',d.label+' · '),out=element('output');out.id='out-'+d.key;label.htmlFor='param-'+d.key;label.append(out);const input=element('input');input.type='range';input.id='param-'+d.key;input.min=d.min;input.max=d.max;input.step=d.step;input.value=d.value;input.addEventListener('input',()=>{p[d.key]=Number(input.value);clearAnswers();$('solution').open=false;update()});div.append(label,input);return div}));
