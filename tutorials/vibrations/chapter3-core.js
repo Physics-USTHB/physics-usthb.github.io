@@ -67,7 +67,7 @@ function modelFor3(e,p){
  case 'V03-29':{const q=2*p.z*p.r*p.k*p.Y2,a=p.k*p.Y1-q*Math.sin(rad(p.psi)),b=q*Math.cos(rad(p.psi));return withPhase(damped(p.m,p.k,p.z,Math.hypot(a,b),p.r),Math.atan2(b,a));}
  case 'V03-32':{const r=1/Math.sqrt(1-2*p.z**2);return damped(p.M,p.k,p.z,p.me*p.e/100*r*r*p.k/p.M,r);}
  case 'V03-34':return damped(1,p.w**2,p.z,p.Y/1000*(p.r*p.w)**2,p.r,0,0,'m','Relative displacement (unit-mass equivalent)');
- case 'V03-35':return damped(1,1,p.z,p.Y/1000*p.r**2,p.r,0,0,'m','Relative displacement (normalized ω₀=1)');
+ case 'V03-35':return damped(1,p.w**2,p.z,p.Y/1000*p.r**2*p.w**2,p.r,0,0,'m','Relative displacement (unit-mass equivalent)');
  case 'V03-36':return null;
  case 'V03-46':case 'V03-47':{
  const F1=e.id==='V03-46'?4*p.F/Math.PI:p.F1,F2=e.id==='V03-46'?-4*p.F/(3*Math.PI):p.F2,n=e.id==='V03-46'?3:2,psi=e.id==='V03-46'?0:rad(p.psi);
