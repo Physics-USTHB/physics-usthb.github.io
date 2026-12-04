@@ -57,8 +57,8 @@ function drawDiagram(){
   animatedGeometry=true;const x=160,y=95+60*p.x;line(svg,95,18,225,18,'#647a8a',4);line(svg,85,95,235,95,'#8798a4',1,'4 4');connector(svg,'S',x,18,x,y-19,'k');node(svg,'rect',{x:135,y:y-19,width:50,height:38,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,'m',{'text-anchor':'middle'});arrow(svg,160,y+19,160,y+45);text(svg,171,y+42,'mg');text(svg,15,218,'x = '+format(p.x)+' m from natural length (dashed)');
  }else if(['V01-07','V01-08','V01-14','V01-23'].includes(id)){
   animatedGeometry=true;const theta=deg,ux=Math.cos(theta),uy=Math.sin(theta),nx=uy,ny=-ux;
-  const start=[30,30],len=Math.min(266/ux,154/uy),end=[30+len*ux,30+len*uy];
-  poly(svg,[start,end,[30,end[1]],start],'#647a8a',2);const at=(s,h)=>[30+s*ux+h*nx,30+s*uy+h*ny];
+  const start=[30,52],len=Math.min(266/ux,126/uy),end=[30+len*ux,52+len*uy];
+  poly(svg,[start,end,[30,end[1]],start],'#647a8a',2);const at=(s,h)=>[30+s*ux+h*nx,52+s*uy+h*ny];
   const pos=len*(id==='V01-14'?(.48+.19*p.x):.54),rolling=id==='V01-07',h=rolling?26:14;
   const [X,Y]=at(pos,h);
   if(rolling){node(svg,'circle',{cx:X,cy:Y,r:26,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});node(svg,'circle',{cx:X,cy:Y,r:3,fill:'#142b40'});line(svg,X,Y,X+26*nx,Y+26*ny,'#14748d');text(svg,X+8,Y-9,'R')}
@@ -67,7 +67,7 @@ function drawDiagram(){
   if(id==='V01-08'){arrow(svg,X,Y,X+40*ux,Y+40*uy);text(svg,X+43*ux,Y+43*uy-7,'F');if(p.mu>0){arrow(svg,X,Y,X-36*ux,Y-36*uy,'#647a8a');text(svg,X-39*ux-12,Y-39*uy-6,'f')}}
   if(id==='V01-07'){const A=at(pos,0);arrow(svg,A[0],A[1],A[0]-31*ux,A[1]-31*uy,'#647a8a');text(svg,A[0]-38*ux,A[1]-38*uy+10,'f')}
   if(id==='V01-23'){line(svg,15,end[1]+15,310,end[1]+15);for(const f of [.22,.78])node(svg,'circle',{cx:30+(end[0]-30)*f,cy:end[1]+7,r:7,fill:'#e9f3f6',stroke:'#647a8a'});text(svg,35,end[1]-8,'M');arrow(svg,40,end[1]+29,100,end[1]+29);text(svg,104,end[1]+33,'X')}
-  text(svg,15,218,'β = '+p.deg+'°; positive sliding coordinate downhill');
+  text(svg,15,230,'β = '+p.deg+'°; positive sliding coordinate downhill');
  }else if(['V01-06','V01-11','V01-17','V01-24','V01-26'].includes(id)){
   animatedGeometry=true;const x=160,y=28,len=id==='V01-24'?60+36*p.r:120;
   if(id==='V01-26'){line(svg,35,20,285,20,'#647a8a',3);node(svg,'rect',{x:135,y:8,width:50,height:20,fill:'#dbe6ed',stroke:'#647a8a'});arrow(svg,185,8,245,8);text(svg,250,12,'s(t)')}else pivot(x,y);
