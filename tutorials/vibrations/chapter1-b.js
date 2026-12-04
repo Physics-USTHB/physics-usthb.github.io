@@ -156,7 +156,7 @@ const chapter1B = [
     "id": "V01-14",
     "title": "Spring oscillator on an inclined plane",
     "level": "Foundation",
-    "statement": "A block m slides on a smooth fixed incline β and is attached to a linear spring k along the slope, anchored uphill. The extension x from natural length increases downhill. Neglect friction.",
+    "statement": "A block m is guided along a smooth fixed incline β and attached to a linear spring k along the slope, anchored uphill. The signed extension x from natural length increases downhill; the ideal guide maintains contact and the spring supports compression. Neglect friction.",
     "theory": "The gravitational generalized force along the incline is mg sinβ.",
     "params": [
       {
@@ -703,7 +703,7 @@ const chapter1B = [
     "id": "V01-21",
     "title": "Stepped pulley with unequal radii",
     "level": "Intermediate",
-    "statement": "A rigid compound pulley of known total axial inertia I carries two separate inextensible ropes on drums of radii R₁ and R₂. Positive rotation winds the second rope and unwinds the first: m₁ descends, m₂ rises. Ropes remain taut; bearings are ideal.",
+    "statement": "A rigid compound pulley of known total axial inertia I carries two separate inextensible ropes on drums of radii R₁ and R₂, with R₁ ≥ R₂. Positive rotation winds the second rope and unwinds the first: m₁ descends, m₂ rises. Ropes remain taut; bearings are ideal.",
     "theory": "Different drum radii produce different linear displacements from a single angular coordinate.",
     "params": [
       {
