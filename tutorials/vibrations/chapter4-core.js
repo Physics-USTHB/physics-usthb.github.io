@@ -52,12 +52,13 @@ const heave2='B 63 65 194 40 rigid body|D 160 85|S 88 105 88 190 k₁|S 232 105 
 const double2='L 80 16 160 16|D 120 16|L 120 16 175 108|C 175 108 11|L 175 108 132 207|C 132 207 11|T 189 110 m₁|T 145 217 m₂|T 143 65 ℓ₁|T 145 158 ℓ₂';
 const modalChecks=[S('Lower natural angular frequency','rad/s'),S('Upper natural angular frequency','rad/s')];
 function E4(n,title,level,statement,params,build,derive,diagram,extra=null){
- const id='V04-'+String(n).padStart(2,'0');
+ const id='V04-'+String(n).padStart(2,'0'),rawBuild=build;
+ build=p=>{const d=rawBuild(p);const labels={5:['z','θ'],23:['x','y'],27:['z','θ'],28:['z_s','z_u']};if(labels[n])d.names=labels[n];return d};
  return{id,title,level,statement,theory:'Use small displacements about equilibrium. Derive the two simultaneous equations from T and U; an undamped mode has q=u cos(ωt+φ), so det(K−ω²M)=0. Damping, when specified, is included separately.',params,build,diagram,
  questions:['Choose the two independent coordinates and derive kinetic and potential energies.','Write both simultaneous equations; obtain the undamped natural frequencies by eliminating the two amplitudes.',extra?extra.question:'Compare the two mode shapes and describe the physical motion.'],
  checks:[...modalChecks,...(extra?[extra.check]:[])],
  solve:p=>{const d=build(p),s=modes2(d);return [...s.w,...(extra?[extra.value(p,d,s)]:[])]},
- solution:[...derive,'Insert q₁=A₁cos(ωt+φ), q₂=A₂cos(ωt+φ) in the undamped equations. Eliminate A₁,A₂: (K₁₁−ω²M₁₁)(K₂₂−ω²M₂₂)−(K₁₂−ω²M₁₂)²=0. Solve for the two nonnegative ω² and take square roots.','For each root, solve either nonzero row of (K−ω²M)u=0 for the amplitude relation. If one component vanishes, use the other row; for repeated roots the modal basis is not unique. Mode sign is arbitrary. The matrix notation summarizes the same two scalar equations.',...(extra?[extra.explanation]:[])]};
+ solution:[...derive,'Insert q₁=A₁cos(ωt+φ), q₂=A₂cos(ωt+φ) in the undamped equations. Eliminate A₁,A₂: (K₁₁−ω²M₁₁)(K₂₂−ω²M₂₂)−(K₁₂−ω²M₁₂)²=0. Expand in λ=ω²: det(M)λ²−(K₁₁M₂₂+K₂₂M₁₁−2K₁₂M₁₂)λ+det(K)=0. Use the quadratic formula for λ, then take the nonnegative square roots. For det(K)=0 one root is zero.','For each root, solve either nonzero row of (K−ω²M)u=0 for the amplitude relation. If one component vanishes, use the other row; for repeated roots the modal basis is not unique. Mode sign is arbitrary. The matrix notation summarizes the same two scalar equations.',...(extra?[extra.explanation]:[])]};
 }
 const extra4=(question,label,unit,value,explanation)=>({question,check:S(label,unit),value,explanation});
 const massDiag=p=>[p.m1,0,p.m2], rotationDiag=p=>[p.J1,0,p.J2];
