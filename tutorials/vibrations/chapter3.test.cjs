@@ -27,7 +27,7 @@ function runChapter3Tests(files){
   for(const q of cases.slice(0,3)){
    const d=modelFor3(e,q);
    if(d){const tr=forcedTrace(d);assert(tr.duration>0&&Number.isFinite(tr.duration),e.id+' duration');const rows=tr.series[0].rows;
-    assert(near(rows[0][1],d.x)&&near(rows[0][2],d.v),e.id+' initial state');assert(rows.length===601,e.id+' samples');
+    assert(near(rows[0][1],d.x)&&near(rows[0][2],d.v),e.id+' initial state');assert(rows.length>=601,e.id+' samples');
     for(const row of rows){assert(row.every(Number.isFinite)&&row[3]>=0,e.id+' finite trace');states++}traces++;
    }
    const g=frequencyFor3(e,q);if(g){assert(g.max>g.min,e.id+' frequency range');for(let j=0;j<=360;j++)assert(Number.isFinite(g.at(g.min+(g.max-g.min)*j/360)),e.id+' curve finite');curves++}
@@ -36,7 +36,7 @@ function runChapter3Tests(files){
  let comparisons=0,maxError=0;
  // Independent integration of the forced differential equation, including exact resonance and phase-shifted forcing.
  for(const z of [0,.00001,.05,.2,.99999,1,1.00001,2])for(const r of [0,.5,.9999,1,1.0001,2])for(const t of [.2,1,3]){
-  const m=2,k=40,c=2*z*Math.sqrt(m*k),Om=r*Math.sqrt(k/m),d={m,k,c,F:7,Om,x:.13,v:-.31,phase:z===0&&r===1?0:.37};
+  const m=2,k=40,c=2*z*Math.sqrt(m*k),Om=r*Math.sqrt(k/m),d={m,k,c,F:7,Om,x:.13,v:-.31,phase:.37};
   let state=[d.x,d.v],N=Math.ceil(t/.0005),h=t/N;
   for(let j=0;j<N;j++)state=rk4((t,s)=>[s[1],(d.F*Math.cos(Om*t+d.phase)-c*s[1]-k*s[0])/m],state,j*h,h);
   const a=forcedAt(d,t);for(let j=0;j<2;j++)maxError=Math.max(maxError,Math.abs(state[j]-a[j]));
@@ -84,7 +84,8 @@ function runChapter3Tests(files){
   set textContent(v){this._text=String(v);this.children=[]}get textContent(){return this._text+this.children.map(n=>n.textContent).join('')}
   append(...nodes){this.children.push(...nodes)}
   replaceChildren(...nodes){this._text='';this.children=nodes;if(this.tagName==='select')this.value=nodes[0]?.value||''}
-  setAttribute(k,v){this.attrs[k]=String(v);if(k==='id')this.id=String(v)}
+  setAttribute(k,v){this.attrs[k]=String(v);if(k==='id')this.id=String(v);if(k==='hidden')this.hidden=true}
+  removeAttribute(k){delete this.attrs[k];if(k==='hidden')this.hidden=false}
   addEventListener(k,f){(this.events[k]??=[]).push(f)}
   fire(k,extra={}){for(const f of this.events[k]||[])f({preventDefault(){},currentTarget:this,target:this,...extra})}
   querySelectorAll(tag){return this.children.flatMap(n=>[...(n.tagName===tag?[n]:[]),...n.querySelectorAll(tag)])}
@@ -97,7 +98,7 @@ function runChapter3Tests(files){
  const window=new N('window'),location={hash:'#V03-01',href:''},store=new Map([['physics-usthb:vibrations:v01-01:mastered','yes'],['physics-usthb:vibrations:v02-01:mastered','yes']]),localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  let nextId=0,callbacks=new Map();const raf=f=>{callbacks.set(++nextId,f);return nextId},cancel=id=>callbacks.delete(id);
  const ui=new Function('document','window','location','localStorage','confirm','requestAnimationFrame','cancelAnimationFrame','performance',data+'\n'+files['chapter3.js']+'\nreturn {load,completed};')(document,window,location,localStorage,()=>true,raf,cancel,{now:()=>0});
- const $=id=>document.getElementById(id);let workflows=0,playback=0,frequencyWorkflows=0;
+ const $=id=>document.getElementById(id);let workflows=0,playback=0,frequencyWorkflows=0,physicalViews=0,auditChecks=0;
  const walk=n=>{for(const [k,v] of Object.entries(n.attrs))assert(!/NaN|Infinity/.test(v),'invalid SVG '+k);n.children.forEach(walk)};
  for(const e of bank){
   location.hash='#'+e.id;window.fire('hashchange');assert($('title').textContent===e.title,e.id+' navigation');assert($('list').querySelectorAll('a').length===50,'navigation entries');
@@ -112,15 +113,28 @@ function runChapter3Tests(files){
   const hasMotion=!!modelFor3(e,base(e)),hasFreq=!!frequencyFor3(e,base(e));
   assert($('motionPanel').hidden===!hasMotion,e.id+' motion visibility');assert($('frequencyPanel').hidden===!hasFreq,e.id+' frequency visibility');
   if(hasFreq){for(const mode of ['x','v','a','power','phase']){$('frequencyPlot').value=mode;$('frequencyPlot').fire('change');walk($('frequencyGraph'))}frequencyWorkflows++}
-  if(hasMotion){for(const mode of ['x','v','phase','energy']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'))}$('motionTime').value='300';$('motionTime').fire('input');assert($('motionReadout').children.length>0,e.id+' scrub readout');
-   $('motionPlay').fire('click');assert(callbacks.size===1,e.id+' playback starts');const [id,cb]=[...callbacks][0];callbacks.delete(id);cb(2000);walk($('motionGraph'));$('motionPlay').fire('click');assert(callbacks.size===0,e.id+' playback pauses');$('motionReset').fire('click');assert($('motionTime').value==='0',e.id+' rewind');playback++;
+  if(hasMotion){for(const mode of ['x','v','phase','energy']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'));walk($('physicalMotion'))}$('motionTime').value='300';$('motionTime').fire('input');assert($('motionReadout').children.length>0,e.id+' scrub readout');
+   $('motionPlay').fire('click');assert(callbacks.size===1,e.id+' playback starts');const [id,cb]=[...callbacks][0];callbacks.delete(id);cb(2000);walk($('motionGraph'));$('motionPlay').fire('click');assert(callbacks.size===0,e.id+' playback pauses');$('motionReset').fire('click');assert($('motionTime').value==='0',e.id+' rewind');playback++;if(!$('physicalMotion').hidden)physicalViews++;
   }
   workflows++;
  }
  assert(ui.completed.size===50,'chapter completion aggregate');
+ // Full beat period, including the slowest allowed oscillator and closest drive frequency.
+ {const e=get(8),p={...base(e),m:6,k:10,r:.98},d=modelFor3(e,p),tr=forcedTrace(d),beat=calc(8,p)[1],rows=tr.series[0].rows;
+ assert(near(tr.duration,beat)&&tr.duration>120,'complete slow beat period');
+ assert(rows.length>1200&&near(rows.at(-1)[0],beat),'adequate beat samples');auditChecks+=2;}
+ for(const n of [6,7,10,44,45]){const e=get(n),p={...base(e),m:1,k:100,t:5},d=modelFor3(e,p);assert(forcedTrace(d).duration>=p.t,'requested time included '+n);auditChecks++}
+ {const e=get(39),p=base(e),d=modelFor3(e,p),tr=forcedTrace(d);assert(tr.series[0].rows.every(row=>near(row[1]+p.F*Math.cos(d.Om*row[0])/p.K,0)),'antiresonance input point fixed');
+ const g=frequencyFor3(e,p);assert(near(g.at(g.marker),0),'marked antiresonance zero');auditChecks+=2;}
+ {const e=get(34),p=base(e),g=frequencyFor3(e,p);assert(near(g.at(p.r),1+calc(34)[2]/100),'accelerometer calibration curve');auditChecks++}
+ for(const n of [36,37]){const e=get(n),p=base(e),g=frequencyFor3(e,p);assert(near(g.at(g.marker),calc(n)[2]),'impedance curve agrees with checkpoint '+n);auditChecks++}
+ {const e=get(45);assert(!frequencyFor3(e,base(e)),'impulse is not harmonic excitation');auditChecks++}
+ {const e=get(46),d=modelFor3(e,base(e)),tr=forcedTrace(d);assert(d.harmonicOrder===3&&tr.series[0].rows.length-1>=tr.duration*3*d.Om*24/(2*Math.PI),'harmonic sampling');auditChecks++}
+ location.hash='#V03-50';window.fire('hashchange');$('notes').value='Private notes';location.hash='#problem';window.fire('hashchange');assert($('number').textContent.startsWith('V03-50')&&$('notes').value==='Private notes','fragment preserves notes');auditChecks++;
+
  $('clearProgress').fire('click');assert(ui.completed.size===0&&store.size===2,'clear progress preserves Chapters 1–2');
  assert([...files['chapter3.js'].matchAll(/\$\('([^']+)'\)/g)].every(m=>roots[m[1]]),'literal DOM references');
- return {exercises:bank.length,variants,traces,states,curves,comparisons,physicsBenchmarks:checks.length,workflows,playback,frequencyWorkflows,maxError};
+ return {exercises:bank.length,variants,traces,states,curves,comparisons,physicsBenchmarks:checks.length,workflows,playback,frequencyWorkflows,physicalViews,auditChecks,maxError};
 }
 
 const files=Object.fromEntries(["chapter2-core.js","chapter3-core.js","chapter3-a.js","chapter3-b.js","chapter3-c.js","chapter3.js","chapter3.html"].map(n=>[n,fs.readFileSync(path.join(__dirname,n),'utf8')]));console.log(JSON.stringify(runChapter3Tests(files),null,2));
