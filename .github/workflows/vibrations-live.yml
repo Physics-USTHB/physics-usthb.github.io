@@ -1,0 +1,94 @@
+name: Vibrations live-site smoke check
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tutorials/vibrations/**'
+      - 'tutorials/index.html'
+      - '.github/workflows/vibrations-live.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify public pages and required local assets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          from urllib.parse import urljoin, urlsplit
+          from hashlib import sha256
+          import sys
+
+          origin = 'https://physics-usthb.github.io/'
+          pages = ['tutorials/index.html', 'tutorials/vibrations/index.html']
+          pages += [f'tutorials/vibrations/chapter{n}.html' for n in range(1, 6)]
+
+          class Page(HTMLParser):
+              def __init__(self, data):
+                  super().__init__()
+                  self.assets, self.links, self.title = set(), set(), ''
+                  self.in_title = False
+                  self.feed(data.decode('utf-8'))
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'title':
+                      self.in_title = True
+                  if tag == 'script' and a.get('src'):
+                      self.assets.add(a['src'])
+                  if tag == 'link' and a.get('rel') == 'stylesheet' and a.get('href'):
+                      self.assets.add(a['href'])
+                  if tag == 'a' and a.get('href'):
+                      self.links.add(a['href'])
+              def handle_endtag(self, tag):
+                  if tag == 'title':
+                      self.in_title = False
+              def handle_data(self, text):
+                  if self.in_title:
+                      self.title += text
+
+          errors, checked = [], set()
+          def fetch(url):
+              with urlopen(Request(url, headers={'User-Agent':'Vibrations-release-smoke-check'}), timeout=15) as response:
+                  assert response.status == 200, response.status
+                  assert urlsplit(response.geturl()).netloc == urlsplit(origin).netloc, 'unexpected redirect'
+                  return response.read()
+
+          for path in pages:
+              url = urljoin(origin, path)
+              try:
+                  local = Page(Path(path).read_bytes())
+                  raw = fetch(url)
+                  live = Page(raw)
+                  assert live.title == local.title, 'unexpected page title'
+                  assert local.assets <= live.assets, 'missing script or stylesheet'
+                  required = {a for a in local.links if 'chapter' in a or 'vibrations/' in a}
+                  assert required <= live.links, 'missing chapter navigation'
+                  if path in pages[:2]:
+                      assert b'220' in raw, 'exercise count missing'
+                  print('PAGE OK', path, live.title)
+                  for asset in sorted(local.assets):
+                      target = urljoin(url, asset)
+                      parsed = urlsplit(target)
+                      if parsed.netloc != urlsplit(origin).netloc or target in checked:
+                          continue
+                      checked.add(target)
+                      local_path = Path(parsed.path.lstrip('/'))
+                      assert local_path.is_file(), f'asset not present in checkout: {local_path}'
+                      got = fetch(target)
+                      assert sha256(got).digest() == sha256(local_path.read_bytes()).digest(), f'asset version mismatch: {local_path}'
+                      print('ASSET OK', local_path)
+              except Exception as exc:
+                  errors.append(f'{path}: {exc}')
+          for error in errors:
+              print('FAIL', error, file=sys.stderr)
+          print(f'Checked {len(pages)} page routes and {len(checked)} distinct assets; {len(errors)} page-level failures.')
+          sys.exit(bool(errors))
+          PY
