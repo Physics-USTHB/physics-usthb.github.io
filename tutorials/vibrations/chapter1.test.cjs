@@ -63,7 +63,7 @@ function runChapterTests(files){
  const document={getElementById(id){for(const n of Object.values(roots)){const x=find(n,id);if(x)return x}return null},createElement:t=>new N(t),createElementNS:(_,t)=>new N(t)};
  const window=new N('window'),location={hash:'#V01-02',href:''},store=new Map(),localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  const ui=new Function('document','window','location','localStorage','confirm',data+'\n'+files['chapter1.js']+'\nreturn {load,reset,drawGraph,completed,exercises};')(document,window,location,localStorage,()=>true);
- const $=id=>document.getElementById(id);let workflows=0;
+ const $=id=>document.getElementById(id);let workflows=0,auditChecks=0;
  for(const e of bank){
   location.hash='#'+e.id;window.fire('hashchange');assert($('title').textContent===e.title,e.id+' navigation');assert($('list').querySelectorAll('a').length===30,'all navigation entries');
   assert($('params').querySelectorAll('input').length===e.params.length,e.id+' parameter controls');
@@ -79,11 +79,28 @@ function runChapterTests(files){
   $('sweep').value=String(e.params.length-1);$('quantity').value=String(e.checks.length-1);$('sweep').fire('change');walk($('graph'));workflows++;
  }
  assert(ui.completed.size===29,'completion aggregation');
+ // Audit regression: fragment links must not reset a selected problem or its working notes.
+ location.hash='#V01-25';window.fire('hashchange');$('notes').value='Derivation in progress';
+ location.hash='#problem';window.fire('hashchange');
+ assert($('number').textContent.startsWith('V01-25')&&$('notes').value==='Derivation in progress','skip link preserves exercise state');auditChecks++;
+ // A small but nonzero error must not be accepted as an exact zero.
+ location.hash='#V01-05';window.fire('hashchange');$('param-x').value='0';$('param-x').fire('input');
+ const base5=base(bank.find(e=>e.id==='V01-05'));base5.x=0;
+ const expected5=bank.find(e=>e.id==='V01-05').solve(base5);expected5.forEach((v,i)=>{$('answer-'+i).value=String(i===0?.001:v)});
+ $('answers').fire('submit');assert($('feedback-0').textContent!=='Correct','near-zero wrong acceleration rejected');auditChecks++;
+ $('answer-0').value='0';$('answers').fire('submit');assert($('feedback-0').textContent==='Correct','correct zero accepted');auditChecks++;
+ // Centre-of-mass position changes when the mass ratio changes.
+ location.hash='#V01-04';window.fire('hashchange');
+ const center=()=>Number($('diagram').querySelectorAll('circle').find(n=>n.attrs.fill==='#a66d23').attrs.cx);
+ const before=center();$('param-m2').value='6';$('param-m2').fire('input');assert(center()>before,'centre of mass shifts toward heavier second mass');auditChecks++;
+ const landing=files['index.html'];assert(landing.includes('id="variant"')&&landing.includes("window.addEventListener('storage'"),'landing has variant and progress synchronization');auditChecks++;
+ assert(landing.includes("String(raw).trim()!==''")&&landing.includes("Math.max(.000001,.01*Math.abs(target))"),'landing rejects empty and inaccurate near-zero answers');auditChecks++;
+
  $('clearProgress').fire('click');assert(store.size===0&&ui.completed.size===0,'clear progress');
  const m={exports:{}};new Function('module',files['physics.js'])(m);const {model,step}=m.exports;const b=model(.5,1,30,0);assert(near(b.x,.5)&&near(b.y,-Math.sqrt(3)/2)&&near(b.acc,-4.905),'V01-01 analytic benchmark');
  let drift=0,trajectories=0;for(const R of [.5,1,2])for(const deg of [-150,-30,0,30,150])for(const w of [-3,0,3]){let s=[deg*Math.PI/180,w];const E=([q,v])=>.5*R*R*v*v+9.81*R*(1-Math.cos(q)),e=E(s);for(let i=0;i<2000;i++){s=step(s,.005,R);drift=Math.max(drift,Math.abs(E(s)-e))}trajectories++}
  assert(drift<1e-5,'V01-01 energy conservation');
- return {exercises:30,variants,benchmarks,workflows,trajectories,maxSpecificEnergyDrift:drift};
+ return {exercises:30,variants,benchmarks,workflows,trajectories,auditChecks,maxSpecificEnergyDrift:drift};
 }
 
 const files=Object.fromEntries(['chapter1-a.js','chapter1-b.js','chapter1-c.js','chapter1.js','chapter1.html','physics.js','index.html'].map(n=>[n,fs.readFileSync(path.join(__dirname,n),'utf8')]));console.log(JSON.stringify(runChapterTests(files),null,2));
