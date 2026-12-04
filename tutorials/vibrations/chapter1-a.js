@@ -683,7 +683,7 @@ const chapter1A = [
         "label": "Force",
         "unit": "N",
         "value": 12,
-        "min": 0,
+        "min": -40,
         "max": 40,
         "step": 2
       },
