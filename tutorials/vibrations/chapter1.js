@@ -55,6 +55,27 @@ function drawDiagram(){
  }else if(id==='V01-05'){
   animatedGeometry=true;const x=188+100*p.x;line(svg,25,65,25,168,'#647a8a',4);line(svg,25,168,305,168,'#647a8a',3);line(svg,188,75,188,174,'#8798a4',1,'4 4');connector(svg,'S',25,140,x-23,140,'k');
   node(svg,'rect',{x:x-23,y:116,width:46,height:49,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,145,'m',{'text-anchor':'middle'});text(svg,15,218,'x = '+format(p.x)+' m; dashed line: equilibrium');
+ }else if(id==='V01-19'||id==='V01-22'){
+  animatedGeometry=true;const rollingSpring=id==='V01-19',X=rollingSpring?180+85*p.x:170,Y=128,R=35;
+  line(svg,18,Y+R,302,Y+R,'#647a8a',3);
+  node(svg,'circle',{cx:X,cy:Y,r:R,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});
+  const phi=rollingSpring? p.x/p.R:0;
+  line(svg,X,Y,X+R*Math.sin(phi),Y-R*Math.cos(phi),'#14748d',2);node(svg,'circle',{cx:X,cy:Y,r:3,fill:'#142b40'});
+  text(svg,X+9,Y+11,'m');text(svg,X+7,Y-19,'R');
+  if(rollingSpring){line(svg,180,65,180,166,'#8798a4',1,'4 4');line(svg,20,82,20,163,'#647a8a',3);connector(svg,'S',20,Y,X-R,Y,'k');text(svg,15,210,'x = '+format(p.x)+' m; clockwise φ = x/R');}
+  else{line(svg,X,Y-R,285,Y-R);if(p.F>0){arrow(svg,255,Y-R,302,Y-R);text(svg,258,Y-R-11,'F');arrow(svg,X,Y+R,X+40,Y+R,'#647a8a');text(svg,X+39,Y+R-8,'f');}text(svg,15,210,'Top rope velocity = 2 × centre velocity.');}
+ }else if(id==='V01-20'||id==='V01-21'){
+  animatedGeometry=true;const stepped=id==='V01-21',X=160,Y=65,R=48,R1=R,R2=stepped?R*p.r2/p.r1:R;
+  pivot(X,Y-50);line(svg,X,Y-50,X,Y,'#647a8a',3);
+  node(svg,'circle',{cx:X,cy:Y,r:R1,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});
+  if(stepped)node(svg,'circle',{cx:X,cy:Y,r:R2,fill:'#edf5f8',stroke:'#647a8a','stroke-width':1.5});
+  node(svg,'circle',{cx:X,cy:Y,r:3,fill:'#142b40'});text(svg,166,60,stepped?'I':'M');
+  for(const [i,xx] of [X-R1,X+R2].entries()){const yy=153;line(svg,xx,Y,xx,yy);const h=30,w=44;node(svg,'rect',{x:xx-w/2,y:yy,width:w,height:h,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,xx,yy+19,i?'m₂':'m₁',{'text-anchor':'middle'});arrow(svg,xx+(i?32:-32),yy+8,xx+(i?32:-32),yy+(i?-28:42));}
+  text(svg,15,218,stepped?'R₁ = '+format(p.r1)+' m; R₂ = '+format(p.r2)+' m':'Equal rope radii: R = '+format(p.R)+' m');
+ }else if(id==='V01-29'){
+  animatedGeometry=true;const scale=85/Math.max(p.r,p.l0,1.5),X=160,Y=112,dx=scale*p.r,dy=-scale*p.r*.45;
+  node(svg,'circle',{cx:X,cy:Y,r:103,fill:'#edf5f8',stroke:'#647a8a','stroke-width':2});
+  line(svg,X,Y,X+94,Y-42,'#647a8a',3);node(svg,'circle',{cx:X,cy:Y,r:4,fill:'#142b40'});connector(svg,'S',X,Y,X+dx,Y+dy,'k');ball(X+dx,Y+dy,'m');text(svg,X+5,Y+18,'O');text(svg,15,229,'r = '+format(p.r)+' m; Ω = '+format(p.Om)+' rad/s');
  }else if(id==='V01-13'){
   animatedGeometry=true;const x=160,y=95+60*p.x;line(svg,95,18,225,18,'#647a8a',4);line(svg,85,95,235,95,'#8798a4',1,'4 4');connector(svg,'S',x,18,x,y-19,'k');node(svg,'rect',{x:135,y:y-19,width:50,height:38,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,'m',{'text-anchor':'middle'});arrow(svg,160,y+19,160,y+45);text(svg,171,y+42,'mg');text(svg,15,218,'x = '+format(p.x)+' m from natural length (dashed)');
  }else if(['V01-07','V01-08','V01-14','V01-23'].includes(id)){
