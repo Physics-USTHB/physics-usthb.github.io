@@ -25,9 +25,10 @@ function modalAt2(d,t,q0,v0){
  for(let j=0;j<2;j++){const u=m.vectors[j],w=m.w[j],a=dot2(u,Mq),b=dot2(u,Mv);const x=w>1e-9?a*Math.cos(w*t)+b*Math.sin(w*t)/w:a+b*t,y=w>1e-9?-a*w*Math.sin(w*t)+b*Math.cos(w*t):b;for(let i=0;i<2;i++){q[i]+=u[i]*x;v[i]+=u[i]*y}}
  return [...q,...v];
 }
-function trace2(d,q0,v0,N=600){
- const m=modes2(d),w=m.w[1],slow=m.w[0]>1e-8?m.w[0]:w,duration=Math.min(80,Math.max(6*2*Math.PI/w,3*2*Math.PI/slow));
+function trace2(d,q0,v0,N=600,requestedDuration=null){
+ const m=modes2(d),w=m.w[1],slow=m.w[0]>1e-8?m.w[0]:w,duration=requestedDuration||Math.min(80,Math.max(6*2*Math.PI/w,3*2*Math.PI/slow));
  const damp=d.C.some(x=>x!==0),rate=Math.abs(inv2(d.M,[d.C[0],d.C[1]])[0])+Math.abs(inv2(d.M,[d.C[1],d.C[2]])[1]);
+ N=Math.max(N,Math.ceil(duration*w*10/Math.PI));
  const step=duration/N,sub=Math.max(1,Math.ceil(step*Math.max(w,rate)/.035));
  let s=[...q0,...v0],rows=[];
  for(let i=0;i<=N;i++){
@@ -62,3 +63,18 @@ const massDiag=p=>[p.m1,0,p.m2], rotationDiag=p=>[p.J1,0,p.J2];
 const rotModel=(M,K,C=[0,0,0])=>model2(M,K,C,['rad','rad'],['θ₁','θ₂']);
 const mixModel=(M,K,C=[0,0,0])=>model2(M,K,C,['m','rad'],['x','θ']);
 const modeEnergy=(d,u)=>.5*dot2(u,mv2(d.K,u));
+
+function release4(e,p,d,choice='default'){
+ const m=modes2(d),a=d.units.map(u=>u==='C'?.002:.03);
+ if(choice==='low'||choice==='high'){
+  const v=m.vectors[choice==='low'?0:1],s=Math.max(...v.map((x,i)=>Math.abs(x)/a[i]));return v.map(x=>x/s);
+ }
+ if(choice==='second')return[0,a[1]];
+ if(e.id==='V04-33')return[p.A,e.solve(p)[2]];
+ if(e.id==='V04-34'||e.id==='V04-35')return[p.A,0];
+ return[a[0],0];
+}
+function traceFor4(e,p,choice='default'){
+ const d=e.build(p),s=modes2(d),q=release4(e,p,d,choice),duration=e.id==='V04-34'?2*Math.PI/(s.w[1]-s.w[0]):null;
+ return trace2(d,q,[0,0],600,duration);
+}
