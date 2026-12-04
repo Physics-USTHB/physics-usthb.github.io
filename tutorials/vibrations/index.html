@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Interactive Vibrations tutorial: Lagrangian mechanics, free and forced oscillations in 180 exercises.">
+<meta name="description" content="Interactive Vibrations tutorial: Lagrangian mechanics, free and forced oscillations in 220 exercises.">
 <title>Vibrations — Physics USTHB</title>
 <link rel="stylesheet" href="../../geometrical-optics/styles.css">
 <style>
@@ -18,14 +18,14 @@
 <a class="skip" href="#exercise">Skip to exercise</a>
 <header class="hero"><div class="wrap">
 <div class="toolbar"><a href="../">← Physics Tutorials</a><a href="../../">Physics USTHB · Φ</a></div>
-<p class="tag">L2 Physics · Standalone module · Chapters 1–4</p>
+<p class="tag">L2 Physics · Standalone module · Chapters 1–5</p>
 <h1>Vibrations</h1><p>From mechanical constraints to free and forced oscillations. Learn to build a physical model, derive its equations and verify the resulting motion.</p>
 </div></header>
 <main class="wrap layout">
 <aside class="panel sidebar" aria-label="Chapter navigation">
 <p class="tag">Course route</p><h2>Chapters</h2>
-<ol><li class="current">Lagrange’s equations<ul><li><a href="#exercise" aria-current="page">V01-01 · Bead on a circle</a></li><li><a href="chapter1.html#V01-02">V01-02–30 · All remaining exercises</a></li></ul></li><li><a href="chapter2.html#V02-01">Free oscillations · 1 DOF</a> <small class="muted">(60 exercises)</small></li><li><a href="chapter3.html#V03-01">Forced oscillations · 1 DOF</a> <small class="muted">(50 exercises)</small></li><li><a href="chapter4.html#V04-01">Free oscillations · 2 DOF</a> <small class="muted">(40 exercises)</small></li><li>Forced oscillations · 2 DOF <small class="muted">(planned)</small></li></ol>
-<hr><p class="tag">Available exercises</p><p id="mastery">0 of 180 numerically checked</p><button id="clearProgress" type="button">Clear V01-01 progress</button>
+<ol><li class="current">Lagrange’s equations<ul><li><a href="#exercise" aria-current="page">V01-01 · Bead on a circle</a></li><li><a href="chapter1.html#V01-02">V01-02–30 · All remaining exercises</a></li></ul></li><li><a href="chapter2.html#V02-01">Free oscillations · 1 DOF</a> <small class="muted">(60 exercises)</small></li><li><a href="chapter3.html#V03-01">Forced oscillations · 1 DOF</a> <small class="muted">(50 exercises)</small></li><li><a href="chapter4.html#V04-01">Free oscillations · 2 DOF</a> <small class="muted">(40 exercises)</small></li><li><a href="chapter5.html#V05-01">Forced oscillations · 2 DOF</a> <small class="muted">(40 exercises)</small></li></ol>
+<hr><p class="tag">Available exercises</p><p id="mastery">0 of 220 numerically checked</p><button id="clearProgress" type="button">Clear V01-01 progress</button>
 <p class="muted">Only numerical completion flags are saved locally in this browser. Working notes are not saved. No account, personal data or server submission. On a shared browser, clear progress when finished.</p>
 </aside>
 <div id="exercise">
@@ -102,7 +102,7 @@
 const el=id=>document.getElementById(id), ids=['mass','radius','angle','omega'], fields=['dof','x','y','T','acc'], dt=.02, key='physics-usthb:vibrations:v01-01:mastered';
 let frames=[], params={}, initial={}, playing=false, raf=0, startTime=0,startValue=0, mastered=false;
 try{mastered=localStorage.getItem(key)==='yes'}catch(e){}
-function mastery(){let n=mastered?1:0;for(let i=2;i<=30;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v01-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}for(let i=1;i<=60;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v02-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}for(let i=1;i<=50;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v03-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}for(let i=1;i<=40;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v04-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}el('mastery').textContent=n+' of 180 numerically checked'}
+function mastery(){let n=mastered?1:0;for(let i=2;i<=30;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v01-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}for(let i=1;i<=60;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v02-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}for(let i=1;i<=50;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v03-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}for(let i=1;i<=40;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v04-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}for(let i=1;i<=40;i++){try{if(localStorage.getItem('physics-usthb:vibrations:v05-'+String(i).padStart(2,'0')+':mastered')==='yes')n++}catch(e){}}el('mastery').textContent=n+' of 220 numerically checked'}
 function stop(){playing=false;cancelAnimationFrame(raf);el('play').textContent='Play';el('play').setAttribute('aria-pressed','false')}
 function clearAnswers(){el('answers').reset();fields.forEach(k=>{el('fb-'+k).textContent='';el('fb-'+k).className=''});el('feedback').textContent=''}
 function parameters(){
