@@ -4,7 +4,7 @@ const chapter1A = [
     "id": "V01-02",
     "title": "Particle on a spherical surface",
     "level": "Foundation",
-    "statement": "A bead of mass m is constrained to a fixed sphere of radius R. Use polar angle θ measured from +z and azimuth φ from +x. Gravity is −g e_z. The bead has instantaneous rates θ̇ = u and φ̇ = w. Neglect friction. Work away from the polar coordinate singularities.",
+    "statement": "A bead of mass m is constrained to a fixed sphere of radius R. Use polar angle θ measured from +z and azimuth φ from +x. Gravity is −g e_z. The bead has instantaneous rates θ̇ = u and φ̇ = w. The constraint is bilateral (for example, a bead between concentric surfaces); neglect friction. Work away from the polar coordinate singularities.",
     "theory": "A regular constraint removes one configuration coordinate. The spherical metric is ds² = R²(dθ² + sin²θ dφ²). A cyclic coordinate has conserved conjugate momentum.",
     "params": [
       {
@@ -56,7 +56,7 @@ const chapter1A = [
     "questions": [
       "Count degrees of freedom and express x, y, z in θ, φ.",
       "Derive T, U and both Lagrange equations. Identify a conserved momentum.",
-      "Evaluate the energy and momentum at the chosen state."
+      "Evaluate kinetic energy and azimuthal momentum at the chosen state."
     ],
     "checks": [
       [
@@ -238,7 +238,7 @@ const chapter1A = [
     "id": "V01-05",
     "title": "Horizontal mass–spring oscillator",
     "level": "Foundation",
-    "statement": "A block of mass m moves on a frictionless horizontal track, connected to a fixed wall by a massless linear spring k. Let x measure displacement from the spring’s unstretched position and v=ẋ. No external horizontal force acts.",
+    "statement": "A block of mass m moves on a frictionless horizontal track, connected to a fixed wall by a massless linear spring k. Let x measure displacement from the spring’s unstretched position and v=ẋ. No other external horizontal force acts.",
     "theory": "For a linear spring U=½kx². Newton’s and Lagrange’s methods must agree.",
     "params": [
       {
@@ -270,7 +270,7 @@ const chapter1A = [
       },
       {
         "key": "v",
-        "label": "Speed",
+        "label": "Signed velocity",
         "unit": "m/s",
         "value": 2,
         "min": -4,
@@ -506,7 +506,7 @@ const chapter1A = [
     "id": "V01-09",
     "title": "Rotating cylinder under external torque",
     "level": "Foundation",
-    "statement": "A homogeneous solid cylinder of mass m and radius R rotates about its fixed symmetry axis. A constant applied torque τ acts in the positive angular direction; bearings are ideal. Its initial angular velocity is w₀. Evaluate after time t.",
+    "statement": "A homogeneous solid cylinder of mass m and radius R rotates about its fixed symmetry axis. A constant signed torque τ acts about the axis, with positive τ defined in the positive angular direction; bearings are ideal. Its initial angular velocity is w₀. Evaluate after time t.",
     "theory": "For a fixed axis T=½Iθ̇² and generalized torque is work per unit angular displacement.",
     "params": [
       {
@@ -558,7 +558,7 @@ const chapter1A = [
     "questions": [
       "Determine I and write the Lagrange equation.",
       "Integrate for angular speed and displacement from θ(0)=0.",
-      "Evaluate angular acceleration and final speed."
+      "Evaluate angular acceleration, final signed angular velocity and angular displacement."
     ],
     "checks": [
       [
