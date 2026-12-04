@@ -43,6 +43,7 @@ const m1=P('m1','First mass','kg',2,1,6,.5),m2=P('m2','Second mass','kg',3,1,6,.
 const k1=P('k1','First grounded stiffness','N/m',30,10,80,5),k2=P('k2','Second grounded stiffness','N/m',40,10,80,5),kc=P('kc','Coupling stiffness','N/m',15,5,40,5);
 const l1=P('l1','First length','m',1,.5,2,.1),l2=P('l2','Second length','m',1.2,.5,2,.1);
 const j1=P('J1','First inertia','kg·m²',.8,.2,2,.2),j2=P('J2','Second inertia','kg·m²',1.2,.2,2,.2);
+const Cpar=P('C','Torsional stiffness','N·m/rad',20,5,60,5);
 const K1=P('K1','First torsion stiffness','N·m/rad',20,5,60,5),K2=P('K2','Second torsion stiffness','N·m/rad',25,5,60,5),Kc=P('Kc','Coupling torsion stiffness','N·m/rad',10,5,40,5);
 const chain='L 12 35 12 170|L 308 35 308 170|L 12 170 308 170|S 12 120 73 120 k₁|B 73 95 48 50 m₁|S 121 120 199 120 k_c|B 199 95 48 50 m₂|S 247 120 308 120 k₂|A 78 80 131 80|A 204 80 257 80|T 97 70 x₁|T 225 70 x₂';
 const pend2='L 35 20 285 20|D 85 20|D 235 20|L 85 20 105 174|L 235 20 215 174|C 105 174 12|C 215 174 12|S 95 98 225 98 k_c|T 117 177 m₁|T 228 177 m₂|T 66 67 ℓ₁|T 247 67 ℓ₂|T 42 214 Small angles from vertical';
