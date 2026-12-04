@@ -5,10 +5,10 @@ const fs=require('node:fs'),path=require('node:path');
 function runChapter4Tests(files){
  const assert=(ok,msg)=>{if(!ok)throw Error(msg)},near=(a,b,t=1e-8)=>Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b));
  const data=['chapter2-core.js','chapter4-core.js','chapter4-a.js','chapter4-b.js'].map(k=>files[k]).join('\n');
- const {bank,modes2,traceFor4,det2,mv2,dot2,modalAt2,state2,rk4,energies2,freeResponse,release4}=new Function(data+'\nreturn {bank:[...chapter4A,...chapter4B],modes2,traceFor4,det2,mv2,dot2,modalAt2,state2,rk4,energies2,freeResponse,release4};')();
+ const {bank,modes2,traceFor4,det2,mv2,dot2,modalAt2,state2,rk4,energies2,freeResponse,release4,reference4,rate4,modalEnergy4}=new Function(data+'\nreturn {bank:[...chapter4A,...chapter4B],modes2,traceFor4,det2,mv2,dot2,modalAt2,state2,rk4,energies2,freeResponse,release4,reference4,rate4,modalEnergy4};')();
  const base=e=>Object.fromEntries(e.params.map(d=>[d.key,d.value])),get=n=>bank[n-1],calc=(n,p={})=>get(n).solve({...base(get(n)),...p});
  assert(bank.length===40,'bank length');
- let variants=0,traces=0,states=0,modeResiduals=0,seed=45,maxDrift=0,maxResidual=0;
+ let variants=0,traces=0,states=0,modeResiduals=0,auditChecks=0,seed=45,maxDrift=0,maxResidual=0;
  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  for(const [i,e] of bank.entries()){
   assert(e.id==='V04-'+String(i+1).padStart(2,'0'),e.id+' identity');
@@ -34,16 +34,46 @@ function runChapter4Tests(files){
    assert(near(s.w[0]**2+s.w[1]**2,(d.K[0]*d.M[2]+d.K[2]*d.M[0]-2*d.K[1]*d.M[1])/det2(d.M)),e.id+' characteristic sum');
   }
   for(const q of cases.slice(0,3)){
-   for(const choice of ['default','low','high','second']){
+   for(const choice of ['default','low','high','second','rate']){
     const tr=traceFor4(e,q,choice),rows=tr.rows,initial=release4(e,q,tr.model,choice);
     assert(tr.duration>0&&Number.isFinite(tr.duration)&&rows.length>=601,e.id+' time grid');
     assert(near(rows[0][1],initial[0])&&near(rows[0][2],initial[1]),e.id+' initial state');
+    const v0=rate4(e,q,tr.model,choice);assert(near(rows[0][3],v0[0])&&near(rows[0][4],v0[1]),e.id+' initial rate');
     const E0=rows[0][7];for(const [i,row] of rows.entries()){assert(row.every(Number.isFinite)&&row[7]>=-1e-10,e.id+' finite trace');if(i)assert(row[7]<=rows[i-1][7]+1e-8*Math.max(1,E0),e.id+' energy gain');if(!tr.damp)maxDrift=Math.max(maxDrift,Math.abs(row[7]-E0)/Math.max(1e-12,E0));states++}
     traces++;
    }
   }
  }
  assert(maxDrift<1e-8,'conservative energy drift');
+ // Rigid-body motion must be observable with nonzero initial velocity.
+ for(const n of [8,14,16]){
+ const e=get(n),p=base(e),tr=traceFor4(e,p,'rate'),v=tr.rows[0].slice(3,5);
+ assert(v.some(x=>Math.abs(x)>0),'nonzero initial rate');
+ for(const row of tr.rows){assert(row.slice(1,3).every((q,i)=>near(q,row[0]*v[i]))&&row.slice(3,5).every((x,i)=>near(x,v[i])),'zero mode drift');}
+ auditChecks++;
+ }
+ // At a repeated eigenvalue, exercise 37 chooses physical sum and difference directions.
+ {const e=get(37),p=base(e),d=e.build(p),m=reference4(e,d);
+ assert(m.repeated&&m.dampingSelected&&near(m.vectors[0][0],m.vectors[0][1])&&near(m.vectors[1][0],-m.vectors[1][1]),'sum/difference basis');
+ assert(near(dot2(m.vectors[0],mv2(d.C,m.vectors[1])),0),'damping diagonalized');
+ for(const choice of ['low','high']){const tr=traceFor4(e,p,choice),initial=tr.rows[0][7];
+ for(const row of tr.rows){assert(near(row[1],(choice==='low'?1:-1)*row[2]),'selected damper mode remains pure');if(choice==='low')assert(near(row[7],initial),'sum mode energy constant');}
+ if(choice==='high')assert(tr.rows.at(-1)[7]<initial,'difference mode dissipates energy');}
+ auditChecks+=4;}
+ // Contact bound holds at every phase, including extreme parameter combinations.
+ {const e=get(28);for(const ms of [200,500])for(const mu of [20,60])for(const ks of [10000,30000])for(const kt of [100000,300000]){
+ const p={...base(e),ms,mu,ks,kt},limit=.5*(ms+mu)*9.81/kt;
+ for(const choice of ['default','low','high','second','rate']){
+ const tr=traceFor4(e,p,choice);assert(tr.rows.every(row=>Math.abs(row[2])<=limit+1e-10),'tire compression maintained');auditChecks++;}
+ }}
+ // Reference-mode energy partition and damping power in all models.
+ for(const e of bank){const p=base(e),tr=traceFor4(e,p),d=tr.model,m=reference4(e,d);
+ for(const row of tr.rows.filter((_,i)=>i%20===0)){
+ const q=row.slice(1,3),v=row.slice(3,5),E=modalEnergy4(d,m,q,v);
+ assert(near(E[0]+E[1],row[7]),'reference modal energy sum '+e.id);
+ assert(dot2(v,mv2(d.C,v))>=-1e-12,'nonnegative damping loss '+e.id);
+ }auditChecks++;}
+
  // Independently integrate the full physical ODE and compare to modal solutions.
  let comparisons=0,maxError=0;
  for(const e of bank){const d=e.build(base(e));if(d.C.some(x=>x!==0))continue;const q=[.013,-.019],v=[.011,.023];
@@ -121,15 +151,15 @@ function runChapter4Tests(files){
   $('variant').fire('click');assert($('fields').querySelectorAll('input').every(n=>n.value===''),e.id+' stale answers cleared');
   $('reset').fire('click');const d=e.params[0],inp=$('param-'+d.key);inp.value=String(d.max);inp.fire('input');
   $('sweep').value=String(e.params.length-1);$('quantity').value=String(e.checks.length-1);$('sweep').fire('change');walk($('graph'));walk($('diagram'));walk($('modeGraph'));
-  for(const choice of ['low','high','second','default']){$('initialMode').value=choice;$('initialMode').fire('change');walk($('motionGraph'));walk($('stateGraph'));walk($('physicalMotion'))}
-  for(const mode of ['q1','q2','v1','v2','phase1','phase2','energy']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'))}
+  for(const choice of ['low','high','second','rate','default']){$('initialMode').value=choice;$('initialMode').fire('change');walk($('motionGraph'));walk($('stateGraph'));walk($('physicalMotion'))}
+  for(const mode of ['q1','q2','v1','v2','phase1','phase2','energy','modal','loss','compare']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'))}
   $('motionTime').value='300';$('motionTime').fire('input');assert($('motionReadout').children.length===3,e.id+' scrub readout');
   $('motionPlay').fire('click');assert(callbacks.size===1,e.id+' playback starts');const [id,cb]=[...callbacks][0];callbacks.delete(id);cb(2000);walk($('motionGraph'));walk($('stateGraph'));walk($('physicalMotion'));$('motionPlay').fire('click');assert(callbacks.size===0,e.id+' playback pauses');$('motionReset').fire('click');assert($('motionTime').value==='0',e.id+' rewind');playback++;
   if(!$('physicalMotion').hidden)animated++;workflows++;
  }
- assert(ui.completed.size===40,'chapter completion aggregate');$('clearProgress').fire('click');assert(ui.completed.size===0&&store.size===3,'clear progress preserves Chapters 1–3');
+ assert(ui.completed.size===40,'chapter completion aggregate');location.hash='#V04-40';window.fire('hashchange');$('notes').value='Private derivation';location.hash='#problem';window.fire('hashchange');assert($('number').textContent.startsWith('V04-40')&&$('notes').value==='Private derivation','fragment navigation preserves notes');auditChecks++;$('clearProgress').fire('click');assert(ui.completed.size===0&&store.size===3,'clear progress preserves Chapters 1–3');
  assert([...files['chapter4.js'].matchAll(/\$\('([^']+)'\)/g)].every(m=>roots[m[1]]),'literal DOM references');
- return {exercises:bank.length,variants,modeResiduals,traces,states,comparisons,physicsBenchmarks:checks.length,workflows,playback,animated,maxDrift,maxResidual,maxError};
+ return {exercises:bank.length,variants,modeResiduals,traces,states,comparisons,physicsBenchmarks:checks.length,workflows,playback,animated,auditChecks,maxDrift,maxResidual,maxError};
 }
 
 const files=Object.fromEntries(["chapter2-core.js","chapter4-core.js","chapter4-a.js","chapter4-b.js","chapter4.js","chapter4.html"].map(n=>[n,fs.readFileSync(path.join(__dirname,n),'utf8')]));console.log(JSON.stringify(runChapter4Tests(files),null,2));
