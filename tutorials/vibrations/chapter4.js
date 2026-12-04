@@ -100,7 +100,7 @@ function drawMotion(){
 }
 function drawPhysical(row){
  const svg=$('physicalMotion'),note=$('physicalMotionNote'),n=Number(ex.id.slice(-2)),d=trace.model;
- const chainIds=[1,6,7,8,9,18,19,31,32,33,34,35,36,37,38,39,40],pendIds=[10,11,22],rotIds=[15,16,17,25],heaveIds=[5,27,29];
+ const chainIds=[1,6,7,8,9,18,19,31,32,33,34,35,36,37,38,39,40],pendIds=[10,11,22],rotIds=[15,16,17],heaveIds=[5,27,29];
  const known=chainIds.includes(n)||pendIds.includes(n)||rotIds.includes(n)||heaveIds.includes(n)||[12,13,14,28].includes(n);
  svg.hidden=!known;note.hidden=!known;svg.replaceChildren();if(!known)return;
  node(svg,'title',{},'Instantaneous mechanical configuration');
@@ -125,13 +125,12 @@ function drawPhysical(row){
   const both=pendIds.includes(n),cart=n===13||n===14,originX=cart?150+gain*q1:both?90:130,originY=cart?54:18;
   if(cart){ground(62);block(originX,34,'M',68,34);if(n===13)connector(svg,'S',12,34,originX-34,34,'k');pivot(originX,originY);const [X,Y]=rod(originX,originY,95,q2);ball(X,Y,'m')}
   else if(n===12){pivot(originX,originY);const a=rod(originX,originY,68,q1);ball(...a,'m₁');const b=rod(...a,68,q2);ball(...b,'m₂')}
-  else {const X2=n===22?originX:240;line(svg,36,originY,292,originY,'#647a8a',3);pivot(originX,originY);pivot(X2,originY);const a=rod(originX,originY,116,q1),b=rod(X2,originY,116,q2);ball(...a,'1');ball(...b,'2');if(n!==22){const f=n===10?1:p.f1,g=n===10?1:p.f2;connector(svg,'S',originX+(a[0]-originX)*f,originY+(a[1]-originY)*f,X2+(b[0]-X2)*g,originY+(b[1]-originY)*g,'k_c')}}
+  else {const X2=n===22?originX:240;line(svg,36,originY,292,originY,'#647a8a',3);pivot(originX,originY);pivot(X2,originY);const a=rod(originX,originY,116,q1),b=rod(X2,originY,116,q2);if(n===22){pivot((originX+a[0])/2,(originY+a[1])/2);pivot((X2+b[0])/2,(originY+b[1])/2);text(svg,a[0]+7,a[1],'rod 1');text(svg,b[0]-38,b[1]+15,'rod 2')}else{ball(...a,'1');ball(...b,'2')}if(n!==22){const f=n===10?1:p.f1,g=n===10?1:p.f2;connector(svg,'S',originX+(a[0]-originX)*f,originY+(a[1]-originY)*f,X2+(b[0]-X2)*g,originY+(b[1]-originY)*g,'k_c')}}
   note.textContent='Small-angle physical configuration. Rod angles use the calculated radians; cart translation is amplified. Rod lengths and attachment geometry are schematic.';
  }else if(rotIds.includes(n)&&n!==25){
   for(const [i,X] of [93,237].entries()){node(svg,'circle',{cx:X,cy:92,r:44,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,92,X+40*Math.sin(row[i+1]),92-40*Math.cos(row[i+1]),palette[i],3);pivot(X,92);text(svg,X-12,150,'θ'+(i+1))}
   line(svg,137,92,193,92,'#647a8a',3);note.textContent='Rotor-angle animation. Both angles are measured with the model’s specified sign convention; spring and gear details remain in the static schematic.';
- }else if(n===25){svg.hidden=true;note.hidden=true;return}
- else if(heaveIds.includes(n)){
+ }else if(heaveIds.includes(n)){
   const z=n===29?(q1+q2)/2:q1,theta=n===29?(q2-q1)/p.l:q2,cy=64+gain*z,dy=Math.max(-35,Math.min(35,theta*75));
   const A=[66,cy-dy],B=[264,cy+dy];poly(svg,[[A[0],A[1]-14],[B[0],B[1]-14],[B[0],B[1]+14],[A[0],A[1]+14],[A[0],A[1]-14]],'#14748d',3);
   connector(svg,'S',A[0]+18,A[1]+14,A[0]+18,153,'k₁');connector(svg,'S',B[0]-18,B[1]+14,B[0]-18,153,'k₂');ground(153);pivot(165,cy);note.textContent='Illustrative heave and pitch animation; translation is amplified and pitch is shown with bounded visual tilt.';
