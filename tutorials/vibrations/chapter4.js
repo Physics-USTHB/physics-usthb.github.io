@@ -102,7 +102,7 @@ function drawPhysical(row){
  const svg=$('physicalMotion'),note=$('physicalMotionNote'),n=Number(ex.id.slice(-2)),d=trace.model;
  const chainIds=[1,6,7,8,9,18,19,31,32,33,34,35,36,37,38,39,40],pendIds=[10,11,22],rotIds=[15,16,17],heaveIds=[5,27,29];
  const known=chainIds.includes(n)||pendIds.includes(n)||rotIds.includes(n)||heaveIds.includes(n)||[12,13,14,28].includes(n);
- svg.hidden=!known;note.hidden=!known;svg.replaceChildren();if(!known)return;
+ if(known)svg.removeAttribute('hidden');else svg.setAttribute('hidden','');note.hidden=!known;svg.replaceChildren();if(!known)return;
  node(svg,'title',{},'Instantaneous mechanical configuration');
  const q1=row[1],q2=row[2],max=Math.max(.001,...trace.rows.map(r=>Math.max(Math.abs(r[1]),Math.abs(r[2])))),gain=23/max;
  const block=(x,y,label,w=44,h=36)=>{node(svg,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,label,{'text-anchor':'middle'})};
