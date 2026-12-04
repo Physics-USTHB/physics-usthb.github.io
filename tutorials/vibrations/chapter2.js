@@ -76,12 +76,12 @@ function measuredGraph(svg){
  return true;
 }
 function drawDiagram(){
- const svg=$('diagram'),potential=$('potentialGraph'),d=potentialFor(ex.id,p);potential.hidden=true;potential.replaceChildren();svg.setAttribute('viewBox','0 0 320 235');svg.replaceChildren();node(svg,'title',{id:'diagramTitle'},ex.title);node(svg,'desc',{id:'diagramDesc'},'Configuration or supplied data for '+ex.title);
+ const svg=$('diagram'),potential=$('potentialGraph'),d=potentialFor(ex.id,p);potential.setAttribute('hidden','');potential.replaceChildren();svg.setAttribute('viewBox','0 0 320 235');svg.replaceChildren();node(svg,'title',{id:'diagramTitle'},ex.title);node(svg,'desc',{id:'diagramDesc'},'Configuration or supplied data for '+ex.title);
  const plotOnly=['V02-09','V02-10','V02-11','V02-40','V02-41'].includes(ex.id);
  if(d&&plotOnly){graphPotential(svg,d);$('diagramNote').textContent='Calculated potential-energy curve for the chosen parameters. Orange points identify relevant equilibrium, boundary or turning coordinates.';return}
  if(measuredGraph(svg)){$('diagramNote').textContent='Synthetic measurement data specified in the problem, not experimental observations from a real laboratory.';return}
  if(d){
-  schematic(svg,ex.diagram);potential.hidden=false;node(potential,'title',{},'Potential energy');graphPotential(potential,d);
+  schematic(svg,ex.diagram);potential.removeAttribute('hidden');node(potential,'title',{},'Potential energy');graphPotential(potential,d);
   $('diagramNote').textContent='Physical schematic (not to scale) and computed potential. Orange markers show relevant reference equilibria; geometry is illustrative.';return;
  }
  svg.setAttribute('viewBox','0 0 320 235');
