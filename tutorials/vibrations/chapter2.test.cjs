@@ -23,7 +23,7 @@ function runChapter2Tests(files){
     assert(row.every(Number.isFinite),e.id+' finite time response');
     assert(row[3]>=-1e-8,e.id+' nonnegative energy');
     if(i){assert(row[0]>rows[i-1][0],e.id+' increasing time');assert(row[3]<=rows[i-1][3]+Math.max(1e-9,Math.abs(E0)*2e-6),e.id+' no energy creation')}
-    if((!a.kind&&a.c===0)||['pendulum','duffing','iso'].includes(a.kind))maxEnergyDrift=Math.max(maxEnergyDrift,Math.abs(row[3]-E0)/Math.max(1e-12,Math.abs(E0)));
+    if((!a.kind&&a.c===0)||['pendulum','duffing','iso','nonlinear'].includes(a.kind))maxEnergyDrift=Math.max(maxEnergyDrift,Math.abs(row[3]-E0)/Math.max(1e-12,Math.abs(E0)));
    }
    if(a.kind==='dry')assert(Math.abs(rows.at(-1)[1])<=a.F/a.k+1e-10||Math.abs(rows.at(-1)[3])<=E0+1e-10,'dry friction does not gain energy');
   }
@@ -118,7 +118,7 @@ function runChapter2Tests(files){
  const window=new N('window'),location={hash:'#V02-01',href:''},store=new Map([['physics-usthb:vibrations:v01-01:mastered','yes']]),localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  let nextId=0,callbacks=new Map();const raf=f=>{callbacks.set(++nextId,f);return nextId},cancel=id=>callbacks.delete(id);
  const ui=new Function('document','window','location','localStorage','confirm','requestAnimationFrame','cancelAnimationFrame','performance',data+'\n'+files['chapter2.js']+'\nreturn {load,completed};')(document,window,location,localStorage,()=>true,raf,cancel,{now:()=>0});
- const $=id=>document.getElementById(id);let workflows=0,playback=0;
+ const $=id=>document.getElementById(id);let workflows=0,playback=0,physicalViews=0;
  const walk=n=>{for(const [k,v] of Object.entries(n.attrs))assert(!/NaN|Infinity/.test(v),'invalid SVG '+k);n.children.forEach(walk)};
  for(const e of bank){
   location.hash='#'+e.id;window.fire('hashchange');assert($('title').textContent===e.title,e.id+' navigation');assert($('list').querySelectorAll('a').length===60,'navigation entries');
@@ -131,15 +131,33 @@ function runChapter2Tests(files){
   $('reset').fire('click');const d=e.params[0],inp=$('param-'+d.key);inp.value=String(d.max);inp.fire('input');
   $('sweep').value=String(e.params.length-1);$('quantity').value=String(e.checks.length-1);$('sweep').fire('change');walk($('graph'));walk($('diagram'));walk($('potentialGraph'));
   assert($('motionPanel').hidden===!e.motion,e.id+' correct laboratory visibility');
-  if(e.motion){for(const mode of ['x','v','phase','energy']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'))}$('motionTime').value='300';$('motionTime').fire('input');assert($('motionReadout').children.length>0,e.id+' scrub readout');
-   $('motionPlay').fire('click');assert(callbacks.size===1,e.id+' playback starts');const [id,cb]=[...callbacks][0];callbacks.delete(id);cb(2000);walk($('motionGraph'));$('motionPlay').fire('click');assert(callbacks.size===0,e.id+' playback pauses');$('motionReset').fire('click');assert($('motionTime').value==='0',e.id+' rewind');playback++;
+  if(e.motion){for(const mode of ['x','v','phase','energy']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'));walk($('physicalMotion'))}$('motionTime').value='300';$('motionTime').fire('input');assert($('motionReadout').children.length>0,e.id+' scrub readout');
+   $('motionPlay').fire('click');assert(callbacks.size===1,e.id+' playback starts');const [id,cb]=[...callbacks][0];callbacks.delete(id);cb(2000);walk($('motionGraph'));$('motionPlay').fire('click');assert(callbacks.size===0,e.id+' playback pauses');$('motionReset').fire('click');assert($('motionTime').value==='0',e.id+' rewind');playback++;if(!$('physicalMotion').hidden)physicalViews++;
   }
   workflows++;
  }
  assert(ui.completed.size===60,'chapter completion aggregate');
+ let auditChecks=0;
+ for(const n of [1,24,35]){const e=get(n),d=e.motion(base(e));assert(d.kind==='comparison'&&d.models.length===(n===35?2:3),'all comparison responses '+n);auditChecks++}
+ for(const n of [31,32,33]){
+  const e=get(n),p=base(e);
+  for(const lambda of [.8,1,1.2]){const d=e.motion({...p,lambda}),x=d.x,h=1e-5;
+   assert(near(d.force(x),-(d.U(x+h)-d.U(x-h))/(2*h),1e-6),'nonlinear force from potential '+n);
+   const tr=buildTrace(d),E0=tr.series[0].rows[0][3];assert(tr.series[0].rows.every(r=>Math.abs(r[3]-E0)<1e-6*Math.max(1,E0)),'nonlinear conservative energy '+n);auditChecks++;
+  }
+ }
+ for(const r of [.1,.8])for(const N of [2,8]){const e=get(56),p={...base(e),r,N},d=e.motion(p),tr=buildTrace(d);assert(tr.duration>=N*p.Td,'measured peak is inside playback');assert(near(freeResponse(d.m,d.k,d.c,d.x,d.v,N*p.Td)[0],p.A0*r/100),'reconstructed last peak');auditChecks++}
+ const e57=get(57),p57=base(e57),d57=e57.motion(p57),a57=d57.c/(2*d57.m),wd57=2*Math.PI/p57.Td;
+ assert(near(Math.hypot(d57.x,(d57.v+a57*d57.x)/wd57),p57.A*Math.hypot(1,a57/wd57)),'correct envelope prefactor');auditChecks++;
+ assert(buildTrace(d57).duration>=3*p57.half,'envelope window');auditChecks++;
+ for(const x of [-.01,.01])for(const eta of [-2,2]){assert(10/1200+.5*(x+eta*x*x/2)>0,'positive immersed volume at worst-case bounds');auditChecks++}
+ for(const v of [.5,Math.sqrt(5),4]){const p={m:2,k:40,a:.5,v},a=get(9).solve(p);assert(near(a[3],v<=Math.sqrt(5)?v/Math.sqrt(20):0)&&near(a[4],Math.sqrt(Math.max(0,v*v-5))),'escape checkpoints');auditChecks++}
+ location.hash='#V02-60';window.fire('hashchange');$('notes').value='Private notes';location.hash='#problem';window.fire('hashchange');assert($('number').textContent.startsWith('V02-60')&&$('notes').value==='Private notes','fragment preserves notes');auditChecks++;
+ $('sweep').value='0';$('sweep').fire('change');assert($('graph').querySelectorAll('circle').length===4,'three model points and selected point');auditChecks++;
+
  $('clearProgress').fire('click');assert(ui.completed.size===0&&store.size===1&&store.has('physics-usthb:vibrations:v01-01:mastered'),'clear progress preserves Chapter 1');
  assert([...files['chapter2.js'].matchAll(/\$\('([^']+)'\)/g)].every(m=>roots[m[1]]),'literal DOM references');
- return {exercises:bank.length,variants,traceCount,traceStates,analyticalResponseChecks:responseChecks,physicsBenchmarks:checks.length,workflows,playback,maxEnergyDrift,maxLinearError};
+ return {exercises:bank.length,variants,traceCount,traceStates,analyticalResponseChecks:responseChecks,physicsBenchmarks:checks.length,workflows,playback,physicalViews,auditChecks,maxEnergyDrift,maxLinearError};
 }
 
 const files=Object.fromEntries(["chapter2-core.js","chapter2-a.js","chapter2-b.js","chapter2-c.js","chapter2-d.js","chapter2.js","chapter2.html"].map(n=>[n,fs.readFileSync(path.join(__dirname,n),'utf8')]));console.log(JSON.stringify(runChapter2Tests(files),null,2));
