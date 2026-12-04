@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Interactive Vibrations tutorial: generalized coordinates and a bead constrained to a vertical circle.">
+<title>Vibrations — Physics USTHB</title>
+<link rel="stylesheet" href="../../geometrical-optics/styles.css">
+<style>
+:root{color-scheme:light;--ink:#142b40;--muted:#526b7e;--line:#dce5ee;--accent:#14748d}
+*{box-sizing:border-box}body{margin:0;background:#f5f8fb;color:var(--ink);font:16px/1.65 system-ui,sans-serif}a{color:var(--accent)}.wrap{width:min(1160px,94%);margin:auto}.hero{background:#0d2037;color:white;padding:36px 0}.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;margin:12px 0}.hero p{max-width:760px;color:#d1e1ef}.tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px;padding:26px 0 44px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(15px,3vw,25px);margin-bottom:18px;min-width:0}.sidebar{align-self:start}.sidebar ol{padding-left:20px}.sidebar li{margin-bottom:10px}.muted{color:var(--muted);font-size:.88rem}.current{font-weight:700;color:var(--accent)}h2,h3{line-height:1.25}h2{margin:0 0 12px}h3{margin:20px 0 8px}.math{background:#edf4f7;border-left:3px solid var(--accent);padding:10px 13px;overflow-wrap:anywhere;font-family:Georgia,serif;font-size:1.08rem}.modelgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}svg{display:block;width:100%;height:auto;max-height:380px}.controls label{display:block;font-weight:600;margin:10px 0 3px}input[type=range]{width:100%;accent-color:var(--accent)}output{font-variant-numeric:tabular-nums;color:var(--accent)}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{border:1px solid #8da5b7;background:#fff;color:var(--ink);padding:9px 13px;border-radius:8px;font:600 .9rem system-ui;cursor:pointer}button.primary{background:#14748d;color:white;border-color:#14748d}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #cc8c26;outline-offset:3px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:10px;border:1px solid var(--line);border-radius:9px}.metric small{display:block;color:var(--muted)}.metric strong{font-variant-numeric:tabular-nums}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.answers label{display:block;font-weight:600}.answers input,textarea{width:100%;font:inherit;padding:8px;border:1px solid #a9bac7;border-radius:7px;color:var(--ink);background:white}.answers small{display:block;min-height:1.5em}.ok{color:#176b48}.bad{color:#a43426}textarea{min-height:110px;resize:vertical}details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:650;color:var(--accent)}.notice{padding:12px;border:1px solid #c5dce5;border-radius:9px;background:#f1f8fa}.skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;background:white;padding:10px;z-index:20}.legend{font-size:.8rem;color:var(--muted)}.footerline{border-top:1px solid var(--line);padding:18px 0}.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.hero a{color:#d5edf6}.live{font-weight:600;min-height:1.6em}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:850px){.layout,.modelgrid{grid-template-columns:1fr}.sidebar ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sidebar{margin-bottom:0}}
+@media(max-width:470px){.answers,.sidebar ol{grid-template-columns:1fr}.panel{padding:14px}.metrics{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#exercise">Skip to exercise</a>
+<header class="hero"><div class="wrap">
+<div class="toolbar"><a href="../">← Physics Tutorials</a><a href="../../">Physics USTHB · Φ</a></div>
+<p class="tag">L2 Physics · Standalone module · First release</p>
+<h1>Vibrations</h1><p>From mechanical constraints to free and forced oscillations. Learn to build a physical model, derive its equations and verify the resulting motion.</p>
+</div></header>
+<main class="wrap layout">
+<aside class="panel sidebar" aria-label="Chapter navigation">
+<p class="tag">Course route</p><h2>Chapters</h2>
+<ol><li class="current">Lagrange’s equations<ul><li><a href="#exercise" aria-current="page">V01-01 · Bead on a circle</a></li></ul></li><li>Free oscillations · 1 DOF <small class="muted">(planned)</small></li><li>Forced oscillations · 1 DOF <small class="muted">(planned)</small></li><li>Free oscillations · 2 DOF <small class="muted">(planned)</small></li><li>Forced oscillations · 2 DOF <small class="muted">(planned)</small></li></ol>
+<hr><p class="tag">Available exercises</p><p id="mastery">0 of 1 mastered</p><button id="clearProgress" type="button">Clear local progress</button>
+<p class="muted">Only the mastery flag is saved locally in this browser. Working notes are not saved. No account, personal data or server submission. On a shared browser, clear progress when finished.</p>
+</aside>
+<div id="exercise">
+<section class="panel" aria-labelledby="title">
+<p class="tag">Chapter 1 · V01-01 · Foundation</p><h2 id="title">Particle constrained to a vertical circle</h2>
+<p>A bead of mass <i>m</i> slides without friction on a fixed circular wire of radius <i>R</i> in a vertical plane. Gravity acts downward. The wire constrains the bead to the circle and exerts only a normal reaction. Treat the bead as a point mass and neglect air resistance.</p>
+<p>Choose the origin at the centre, the horizontal axis positive right, the vertical axis positive up, and the angle θ measured from the downward vertical toward the right. Take <i>g</i> = 9.81 m/s².</p>
+<h3>Learning objectives</h3><p>Count independent coordinates; express Cartesian position and velocity in terms of θ; derive kinetic and potential energy; apply Lagrange’s equation; verify equilibrium and conservation of energy.</p>
+<h3>Theory reminder</h3><p>A holonomic constraint is a relation between coordinates, possibly including time. A particle in a plane has two Cartesian coordinates, but each independent regular constraint reduces its configuration-space dimension by one. For an ideal frictionless constraint, the reaction does no virtual work.</p>
+<div class="math">L = T − U &nbsp;;&nbsp; d/dt(∂L/∂θ̇) − ∂L/∂θ = 0</div>
+</section>
+<section class="panel" aria-labelledby="modeltitle"><h2 id="modeltitle">Interactive physical model</h2><p>Adjust the initial conditions, then scrub time or play the motion. The solver integrates the nonlinear equation, not its small-angle approximation. The circle is drawn at a fixed visual scale; the labelled radius gives the physical size.</p>
+<div class="modelgrid"><div>
+<svg viewBox="0 0 340 320" role="img" aria-labelledby="diagramTitle diagramDesc">
+<title id="diagramTitle">Bead on a vertical circular guide</title><desc id="diagramDesc">A circular wire with a bead, coordinate axes, radial line, angular arc and gravity arrow.</desc>
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#647a8a"/></marker><marker id="grav" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#b47624"/></marker></defs>
+<circle cx="170" cy="150" r="108" fill="#edf5f8" stroke="#7c98a9" stroke-width="3"/>
+<path d="M30 150 H310 M170 286 V15" stroke="#647a8a" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+<path d="M170 150 V258" stroke="#647a8a" stroke-dasharray="4 4"/>
+<circle cx="170" cy="150" r="3.5" fill="#142b40"/><g font-size="12" fill="#142b40"><text x="177" y="143">O</text><text x="312" y="145">x</text><text x="178" y="19">y</text><text x="176" y="274">θ = 0</text></g>
+<line id="radial" x1="170" y1="150" x2="224" y2="244" stroke="#14748d" stroke-width="2"/>
+<path id="arc" fill="none" stroke="#b47624" stroke-width="2"/>
+<text id="arcLabel" font-size="13" fill="#8a591d">θ</text><text id="radiusLabel" font-size="12" fill="#14748d">R</text>
+<circle id="bead" cx="224" cy="244" r="11" fill="#14748d" stroke="white" stroke-width="2"/>
+<line id="weight" x1="224" y1="254" x2="224" y2="286" stroke="#b47624" stroke-width="2" marker-end="url(#grav)"/>
+<text id="weightLabel" font-size="12" fill="#8a591d">mg</text>
+<text x="12" y="310" font-size="11" fill="#526b7e">Ideal circular guide · no friction</text>
+</svg>
+<p id="diagramReadout" class="legend"></p>
+</div><div class="controls">
+<label for="mass">Mass m · <output id="massOut"></output> kg</label><input id="mass" type="range" min="0.2" max="3" step="0.1" value="0.5">
+<label for="radius">Radius R · <output id="radiusOut"></output> m</label><input id="radius" type="range" min="0.5" max="2" step="0.1" value="1">
+<label for="angle">Initial angle θ₀ · <output id="angleOut"></output>°</label><input id="angle" type="range" min="-150" max="150" step="5" value="30">
+<label for="omega">Initial angular velocity θ̇₀ · <output id="omegaOut"></output> rad/s</label><input id="omega" type="range" min="-3" max="3" step="0.1" value="0">
+<label for="time">Time · <output id="timeOut"></output> s</label><input id="time" type="range" min="0" max="10" step="0.02" value="0">
+<div class="buttons"><button id="play" type="button" class="primary">Play</button><button id="rewind" type="button">Return to t = 0</button><button id="reset" type="button">Reset parameters</button></div>
+<div class="metrics"><div class="metric"><small>Current angle (deg)</small><strong id="angleNow"></strong></div><div class="metric"><small>Angular velocity (rad/s)</small><strong id="omegaNow"></strong></div><div class="metric"><small>Total energy (J)</small><strong id="energyNow"></strong></div><div class="metric"><small>Energy drift (J)</small><strong id="drift"></strong></div></div>
+</div></div>
+</section>
+<section class="panel" aria-labelledby="tasktitle"><h2 id="tasktitle">Your task</h2>
+<p>Use the initial parameters shown below, not the instantaneous animation state. Derive the equations on paper or in the working area before checking the numerical results. Changing the parameters creates a new numerical variant.</p>
+<p class="notice" id="given"></p>
+<ol><li>Write the Cartesian constraint and count the independent generalized coordinates.</li><li>Express x, y, ẋ and ẏ in terms of θ and θ̇.</li><li>Calculate T and U, using zero potential energy at the lowest point.</li><li>Derive the nonlinear equation of motion. Identify equilibrium positions and their stability.</li><li>Calculate the initial Cartesian coordinates, kinetic energy and angular acceleration.</li><li>Optional extension: linearize about the stable equilibrium and deduce the natural frequency.</li></ol>
+<label for="notes"><strong>Working area</strong> <span class="muted">Not stored</span></label><textarea id="notes" placeholder="Constraint, coordinates, energies, derivation…"></textarea>
+<h3>Progressive hints</h3>
+<details><summary>Hint 1 — Constraint</summary><p>The wire fixes the distance from the centre, so x² + y² = R². Only one independent coordinate is required.</p></details>
+<details><summary>Hint 2 — Velocities and energy</summary><p>Differentiate x = R sin θ and y = −R cos θ. Use sin² θ + cos² θ = 1 to simplify the speed squared.</p></details>
+<details><summary>Hint 3 — Generalized equation</summary><p>Use U = mg(y + R). The derivative of U with respect to θ is mgR sin θ. The inertia associated with θ is mR².</p></details>
+<h3>Check your numerical answers</h3><p class="muted">Enter SI values, including signs. Numerical answers use a tolerance of 0.005 or 1% of the expected magnitude, whichever is larger. The number of degrees of freedom must be exact.</p>
+<form id="answers"><div class="answers">
+<label>Independent degrees of freedom<input name="dof" type="number" step="1" min="0" max="3" required><small id="fb-dof"></small></label>
+<label>Initial x (m)<input name="x" type="number" step="any" required><small id="fb-x"></small></label>
+<label>Initial y (m)<input name="y" type="number" step="any" required><small id="fb-y"></small></label>
+<label>Initial kinetic energy (J)<input name="T" type="number" step="any" min="0" required><small id="fb-T"></small></label>
+<label>Initial angular acceleration (rad/s²)<input name="acc" type="number" step="any" required><small id="fb-acc"></small></label>
+</div><div class="buttons"><button class="primary" type="submit">Check answers</button><button id="clearAnswers" type="button">Clear answers</button></div><p class="live" id="feedback" role="status"></p></form>
+</section>
+<section class="panel" aria-labelledby="solutiontitle"><h2 id="solutiontitle">Worked solution</h2><details id="solution"><summary>Reveal the full derivation</summary>
+<h3>1. Degrees of freedom</h3><p>x² + y² = R² imposes one independent constraint in the plane. Therefore the bead has one degree of freedom. θ is a valid generalized coordinate (with angles equivalent modulo 2π).</p>
+<h3>2. Coordinate transformation</h3><div class="math">x = R sin θ; y = −R cos θ<br>ẋ = R cos θ · θ̇; ẏ = R sin θ · θ̇</div>
+<h3>3. Energies</h3><div class="math">T = ½mR²θ̇²<br>U = mgR(1 − cos θ)</div><p>Both terms are in joules. The normal reaction is perpendicular to the allowed virtual displacement and contributes no generalized force.</p>
+<h3>4. Lagrange’s equation</h3><p>∂L/∂θ̇ = mR²θ̇ and ∂L/∂θ = −mgR sin θ. The Euler–Lagrange equation therefore gives</p><div class="math">mR²θ̈ + mgR sin θ = 0<br>θ̈ = −(g/R) sin θ</div>
+<h3>5. Stability and small oscillations</h3><p>Equilibria occur at θ = nπ. The bottom positions θ = 2nπ are stable because U″ = mgR &gt; 0; the top positions θ = (2n+1)π are unstable because U″ = −mgR &lt; 0. For small angles in radians around the bottom, sin θ ≈ θ.</p><div class="math">θ̈ + (g/R) θ = 0 &nbsp;⇒&nbsp; ω₀ = √(g/R)</div>
+<p>Mass cancels from the motion equation. Increasing the radius lowers the natural frequency. The exact nonlinear period depends on amplitude.</p>
+<h3>6. Numerical results for your initial conditions</h3><p id="solutionValues"></p>
+<h3>7. Physical verification</h3><p>The constraint gives x² + y² = R² at every time. In this ideal conservative model T + U remains constant. At θ = 0, the tangential acceleration vanishes; for small positive θ, the angular acceleration is negative and restores the bead toward the bottom. The numerical integrator is approximate; the displayed energy drift indicates its error.</p>
+</details><p class="muted">Independent teaching exercise aligned with the generalized-coordinate and Lagrangian-mechanics topic. Reference reading: <a href="https://perso.usthb.dz/~hdjelouah/documents/cours_vom_djelouah.pdf">H. Djelouah, Vibrations et Ondes Mécaniques, Chapter 1</a>. This is not presented as a verbatim textbook exercise.</p></section>
+</div>
+</main>
+<footer class="wrap footerline"><span>Physics USTHB · Independent educational project</span> · <a href="../../privacy.html">Privacy</a></footer>
+<script src="physics.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), ids=['mass','radius','angle','omega'], fields=['dof','x','y','T','acc'], dt=.02, key='physics-usthb:vibrations:v01-01:mastered';
+let frames=[], params={}, initial={}, playing=false, raf=0, startTime=0,startValue=0, mastered=false;
+try{mastered=localStorage.getItem(key)==='yes'}catch(e){}
+function mastery(){el('mastery').textContent=(mastered?'1':'0')+' of 1 mastered'}
+function stop(){playing=false;cancelAnimationFrame(raf);el('play').textContent='Play';el('play').setAttribute('aria-pressed','false')}
+function clearAnswers(){el('answers').reset();fields.forEach(k=>{el('fb-'+k).textContent='';el('fb-'+k).className=''});el('feedback').textContent=''}
+function parameters(){
+ stop();params=Object.fromEntries(ids.map(id=>[id,Number(el(id).value)]));
+ ids.forEach(id=>el(id+'Out').textContent=params[id].toFixed(id==='angle'?0:1));
+ initial=model(params.mass,params.radius,params.angle,params.omega);
+ let state=[params.angle*Math.PI/180,params.omega];frames=[state];
+ for(let i=1;i<=500;i++){for(let j=0;j<4;j++)state=step(state,dt/4,params.radius);frames.push(state)}
+ el('time').value='0';clearAnswers();el('solution').open=false;
+ el('given').textContent='m = '+params.mass.toFixed(1)+' kg; R = '+params.radius.toFixed(1)+' m; θ₀ = '+params.angle+'°; θ̇₀ = '+params.omega.toFixed(1)+' rad/s.';
+ el('solutionValues').textContent='x₀ = '+initial.x.toFixed(4)+' m; y₀ = '+initial.y.toFixed(4)+' m; T₀ = '+initial.T.toFixed(4)+' J; U₀ = '+initial.U.toFixed(4)+' J; θ̈₀ = '+initial.acc.toFixed(4)+' rad/s²; ω₀ = '+Math.sqrt(9.81/params.radius).toFixed(4)+' rad/s (small oscillations).';
+ render();
+}
+function render(){
+ const i=Math.min(500,Math.max(0,Math.round(Number(el('time').value)/dt))),t=i*dt,[q,v]=frames[i],deg=q*180/Math.PI, p=model(params.mass,params.radius,deg,v);
+ const x=170+108*Math.sin(q),y=150+108*Math.cos(q),principal=Math.atan2(Math.sin(q),Math.cos(q));
+ el('bead').setAttribute('cx',x);el('bead').setAttribute('cy',y);el('radial').setAttribute('x2',x);el('radial').setAttribute('y2',y);
+ el('weight').setAttribute('x1',x);el('weight').setAttribute('x2',x);el('weight').setAttribute('y1',y+10);el('weight').setAttribute('y2',y+34);el('weightLabel').setAttribute('x',x+7);el('weightLabel').setAttribute('y',y+30);
+ const a=43;el('arc').setAttribute('d',Math.abs(principal)<1e-6?'':'M170 193 A43 43 0 0 '+(principal>=0?0:1)+' '+(170+a*Math.sin(principal))+' '+(150+a*Math.cos(principal)));
+ el('arcLabel').setAttribute('x',170+57*Math.sin(principal/2));el('arcLabel').setAttribute('y',150+57*Math.cos(principal/2));el('radiusLabel').setAttribute('x',170+56*Math.sin(q)+10);el('radiusLabel').setAttribute('y',150+56*Math.cos(q)-5);el('radiusLabel').textContent='R = '+params.radius.toFixed(1)+' m';
+ el('timeOut').textContent=t.toFixed(2);el('angleNow').textContent=deg.toFixed(2);el('omegaNow').textContent=v.toFixed(3);el('energyNow').textContent=(p.T+p.U).toFixed(5);el('drift').textContent=(p.T+p.U-initial.T-initial.U).toExponential(2);
+ el('diagramReadout').textContent='Current position: x = '+p.x.toFixed(3)+' m, y = '+p.y.toFixed(3)+' m. Angle readout is unwrapped; the arc shows the principal angle.';
+}
+function tick(now){if(!playing)return;const t=Math.min(10,startValue+(now-startTime)/1000);el('time').value=(Math.round(t/dt)*dt).toFixed(2);render();if(t>=10){stop();return}raf=requestAnimationFrame(tick)}
+ids.forEach(id=>el(id).addEventListener('input',parameters));
+el('time').addEventListener('input',()=>{stop();render()});
+el('play').addEventListener('click',()=>{if(playing){stop();return}if(Number(el('time').value)>=10)el('time').value='0';startValue=Number(el('time').value);startTime=performance.now();playing=true;el('play').textContent='Pause';el('play').setAttribute('aria-pressed','true');raf=requestAnimationFrame(tick)});
+el('rewind').addEventListener('click',()=>{stop();el('time').value='0';render()});
+el('reset').addEventListener('click',()=>{const defaults=[.5,1,30,0];ids.forEach((id,i)=>el(id).value=defaults[i]);parameters()});
+el('clearAnswers').addEventListener('click',clearAnswers);
+el('answers').addEventListener('submit',e=>{
+ e.preventDefault();const data=new FormData(e.currentTarget),expected={dof:1,...initial};let correct=0;
+ fields.forEach(k=>{const value=Number(data.get(k)),target=expected[k],ok=Number.isFinite(value)&&(k==='dof'?value===target:Math.abs(value-target)<=Math.max(.005,.01*Math.abs(target)));const f=el('fb-'+k);f.className=ok?'ok':'bad';f.textContent=ok?'Correct':'Recheck sign, units or calculation';if(ok)correct++});
+ el('feedback').textContent=correct+' of '+fields.length+' correct. '+(correct===fields.length?'Numerical check complete. Verify your derivation against the worked solution.':'Use the hints and try again.');
+ if(correct===fields.length){mastered=true;try{localStorage.setItem(key,'yes')}catch(e){}mastery()}
+});
+el('clearProgress').addEventListener('click',()=>{if(confirm('Clear mastery and working notes on this device?')){mastered=false;try{localStorage.removeItem(key)}catch(e){}el('notes').value='';clearAnswers();mastery()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+mastery();parameters();
+</script>
+</body></html>
