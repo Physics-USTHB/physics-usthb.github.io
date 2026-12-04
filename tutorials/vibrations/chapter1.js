@@ -44,8 +44,32 @@ function drawDiagram(){
  const pivot=(x,y)=>{line(svg,x-45,y,x+45,y,'#647a8a',4);node(svg,'circle',{cx:x,cy:y,r:4,fill:'#142b40'})};
  const ball=(x,y,label)=>{node(svg,'circle',{cx:x,cy:y,r:12,fill:'#14748d',stroke:'white','stroke-width':1.5});text(svg,x+15,y+4,label)};
  const rod=(x,y,l,theta,label,spring=false)=>{const X=x+l*Math.sin(theta),Y=y+l*Math.cos(theta);line(svg,x,y,x,y+l,'#8798a4',1,'4 4');if(spring)connector(svg,'S',x,y,X,Y,'k');else line(svg,x,y,X,Y,'#14748d',3);text(svg,(x+X)/2+8,(y+Y)/2,label);return[X,Y]};
- if(['V01-06','V01-11','V01-17','V01-24','V01-26'].includes(id)){
-  animatedGeometry=true;const x=160,y=28,len=id==='V01-24'?65+45*p.r:120;
+ if(id==='V01-02'){
+  animatedGeometry=true;const x=160+71*Math.sin(deg),y=112-83*Math.cos(deg);
+  node(svg,'circle',{cx:160,cy:112,r:83,fill:'#edf5f8',stroke:'#14748d','stroke-width':2});
+  node(svg,'ellipse',{cx:160,cy:112,rx:83,ry:24,fill:'none',stroke:'#8798a4','stroke-dasharray':'4 3'});
+  node(svg,'ellipse',{cx:160,cy:112,rx:71,ry:83,fill:'none',stroke:'#8798a4'});
+  arrow(svg,160,112,160,17,'#647a8a');text(svg,170,20,'+z');line(svg,160,112,x,y,'#14748d',2);ball(x,y,'m');text(svg,15,218,'θ = '+p.deg+'°; meridian shown at fixed azimuth');
+ }else if(id==='V01-05'){
+  animatedGeometry=true;const x=188+100*p.x;line(svg,25,65,25,168,'#647a8a',4);line(svg,25,168,305,168,'#647a8a',3);line(svg,188,75,188,174,'#8798a4',1,'4 4');connector(svg,'S',25,140,x-23,140,'k');
+  node(svg,'rect',{x:x-23,y:116,width:46,height:49,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,145,'m',{'text-anchor':'middle'});text(svg,15,218,'x = '+format(p.x)+' m; dashed line: equilibrium');
+ }else if(id==='V01-13'){
+  animatedGeometry=true;const x=160,y=95+60*p.x;line(svg,95,18,225,18,'#647a8a',4);line(svg,85,95,235,95,'#8798a4',1,'4 4');connector(svg,'S',x,18,x,y-19,'k');node(svg,'rect',{x:135,y:y-19,width:50,height:38,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,'m',{'text-anchor':'middle'});arrow(svg,160,y+19,160,y+45);text(svg,171,y+42,'mg');text(svg,15,218,'x = '+format(p.x)+' m from natural length (dashed)');
+ }else if(['V01-07','V01-08','V01-14','V01-23'].includes(id)){
+  animatedGeometry=true;const theta=deg,ux=Math.cos(theta),uy=Math.sin(theta),nx=uy,ny=-ux;
+  const start=[30,30],len=Math.min(266/ux,154/uy),end=[30+len*ux,30+len*uy];
+  poly(svg,[start,end,[30,end[1]],start],'#647a8a',2);const at=(s,h)=>[30+s*ux+h*nx,30+s*uy+h*ny];
+  const pos=len*(id==='V01-14'?(.48+.19*p.x):.54),rolling=id==='V01-07',h=rolling?26:14;
+  const [X,Y]=at(pos,h);
+  if(rolling){node(svg,'circle',{cx:X,cy:Y,r:26,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});node(svg,'circle',{cx:X,cy:Y,r:3,fill:'#142b40'});line(svg,X,Y,X+26*nx,Y+26*ny,'#14748d');text(svg,X+8,Y-9,'R')}
+  else {const g=node(svg,'g',{transform:'translate('+X+' '+Y+') rotate('+p.deg+')'});node(g,'rect',{x:-21,y:-14,width:42,height:28,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(g,0,4,'m',{'text-anchor':'middle'});}
+  if(id==='V01-14'){const A=at(9,h),B=at(pos-21,h);connector(svg,'S',...A,...B,'k')}
+  if(id==='V01-08'){arrow(svg,X,Y,X+40*ux,Y+40*uy);text(svg,X+43*ux,Y+43*uy-7,'F');if(p.mu>0){arrow(svg,X,Y,X-36*ux,Y-36*uy,'#647a8a');text(svg,X-39*ux-12,Y-39*uy-6,'f')}}
+  if(id==='V01-07'){const A=at(pos,0);arrow(svg,A[0],A[1],A[0]-31*ux,A[1]-31*uy,'#647a8a');text(svg,A[0]-38*ux,A[1]-38*uy+10,'f')}
+  if(id==='V01-23'){line(svg,15,end[1]+15,310,end[1]+15);for(const f of [.22,.78])node(svg,'circle',{cx:30+(end[0]-30)*f,cy:end[1]+7,r:7,fill:'#e9f3f6',stroke:'#647a8a'});text(svg,35,end[1]-8,'M');arrow(svg,40,end[1]+29,100,end[1]+29);text(svg,104,end[1]+33,'X')}
+  text(svg,15,218,'β = '+p.deg+'°; positive sliding coordinate downhill');
+ }else if(['V01-06','V01-11','V01-17','V01-24','V01-26'].includes(id)){
+  animatedGeometry=true;const x=160,y=28,len=id==='V01-24'?60+36*p.r:120;
   if(id==='V01-26'){line(svg,35,20,285,20,'#647a8a',3);node(svg,'rect',{x:135,y:8,width:50,height:20,fill:'#dbe6ed',stroke:'#647a8a'});arrow(svg,185,8,245,8);text(svg,250,12,'s(t)')}else pivot(x,y);
   const [X,Y]=rod(x,y,len,deg,id==='V01-24'?'r':'L',id==='V01-24');
   if(id==='V01-17'){const gx=(X+x)/2,gy=(Y+y)/2;node(svg,'circle',{cx:gx,cy:gy,r:5,fill:'#a66d23'});text(svg,gx+8,gy,'G');arrow(svg,gx,gy,gx,gy+30);text(svg,gx+7,gy+29,'mg')}
@@ -58,7 +82,7 @@ function drawDiagram(){
   node(svg,'ellipse',{cx:160,cy:113,rx:a,ry:b,fill:'#edf5f8',stroke:'#14748d','stroke-width':2});line(svg,25,113,295,113,'#8798a4',1,'4 4');line(svg,160,23,160,203,'#8798a4',1,'4 4');line(svg,160,113,x,y,'#647a8a',1);ball(x,y,'m');text(svg,17,218,'q = '+p.deg+'°; y upward');
  }else if(id==='V01-15'){
   animatedGeometry=true;const scale=Math.min(110/Math.max(Math.abs(p.x),.1),125/p.h),x=160+scale*p.x,y=179,ay=y-p.h*scale;
-  line(svg,18,y,302,y);line(svg,160,ay,160,y,'#8798a4',1,'4 4');node(svg,'circle',{cx:160,cy:ay,r:4,fill:'#142b40'});connector(svg,'S',160,ay,x,y-15,'k');node(svg,'rect',{x:x-17,y:y-30,width:34,height:30,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y-10,'m',{'text-anchor':'middle'});text(svg,165,(ay+y)/2,'h');text(svg,15,218,'x = '+format(p.x)+' m');
+  line(svg,18,y+15,302,y+15);line(svg,160,ay,160,y,'#8798a4',1,'4 4');node(svg,'circle',{cx:160,cy:ay,r:4,fill:'#142b40'});connector(svg,'S',160,ay,x,y,'k');node(svg,'rect',{x:x-17,y:y-15,width:34,height:30,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,'m',{'text-anchor':'middle'});text(svg,165,(ay+y)/2,'h');text(svg,15,218,'x = '+format(p.x)+' m');
  }else if(id==='V01-16'){
   animatedGeometry=true;const x=160,y=120,X=x+90*Math.cos(deg),Y=y-90*Math.sin(deg);line(svg,35,y,285,y,'#8798a4',1,'4 4');line(svg,x,y,X,Y,'#14748d',4);node(svg,'circle',{cx:x,cy:y,r:4,fill:'#142b40'});if(p.F!==0)arrow(svg,X,Y,X,Y-35*Math.sign(p.F));text(svg,X+7,Y-22*Math.sign(p.F),'F');text(svg,(x+X)/2,(y+Y)/2-8,'a');text(svg,15,218,'θ = '+p.deg+'°');
  }else schematic(svg,ex.diagram);
