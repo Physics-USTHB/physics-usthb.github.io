@@ -1,0 +1,37 @@
+name: Vibrations tutorial verification
+on:
+  pull_request:
+    paths:
+      - 'tutorials/vibrations/**'
+      - '.github/workflows/vibrations-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run mathematical and simulated-interface regression suites
+        run: |
+          for n in 1 2 3 4 5; do
+            node "tutorials/vibrations/chapter$n.test.cjs" || exit 1
+          done
+  browser-chapter1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser test dependency
+        run: |
+          python -m pip install --user playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Run Chapter 1 browser acceptance
+        run: python tutorials/vibrations/chapter1.browser.test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chapter1-browser-screenshots
+          path: vibrations-test-artifacts/
+          if-no-files-found: ignore
