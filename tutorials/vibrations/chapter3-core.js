@@ -16,7 +16,7 @@ function harmonicAt(d,t){const h=harmonic(d.m,d.k,d.c,d.F,d.Om);if(!h)return nul
 // Exact forced motion with arbitrary initial conditions. Resonant zero-damping limit handled separately.
 function forcedAt(d,t){
  const {m,k,c,F,Om,x,v}=d,w=Math.sqrt(k/m),h=harmonic(m,k,c,F,Om);
- if(!h&&c===0){return[x*Math.cos(w*t)+v/w*Math.sin(w*t)+F*t*Math.sin(w*t)/(2*m*w),-x*w*Math.sin(w*t)+v*Math.cos(w*t)+F*(Math.sin(w*t)+w*t*Math.cos(w*t))/(2*m*w)]}
+ if(!h&&c===0){const phi=d.phase||0,A=F/(2*m*w),u=w*t;return[x*Math.cos(u)+v/w*Math.sin(u)+A*(t*Math.sin(u+phi)-Math.sin(phi)*Math.sin(u)/w),-x*w*Math.sin(u)+v*Math.cos(u)+A*(Math.sin(u+phi)+w*t*Math.cos(u+phi)-Math.sin(phi)*Math.cos(u))]}
  if(!h)throw Error('Singular forced model');
  const ss=harmonicAt(d,t),s0=harmonicAt(d,0),tr=freeResponse(m,k,c,x-s0[0],v-s0[1],t);
  return[ss[0]+tr[0],ss[1]+tr[1]];
@@ -30,7 +30,8 @@ function responseFrequency(d){
  return {min:0,max:3,at:r=>{const w=Math.sqrt(d.k/d.m),h=harmonic(d.m,d.k,d.c,d.F,r*w);return h.amp},label:'Stationary amplitude ('+d.unit+')',xlabel:'Ω/ω₀'};
 }
 function forcedTrace(d,N=600){
- const w=Math.sqrt(d.k/d.m),T=2*Math.PI/Math.min(w,d.Om||w),duration=Math.min(120,d.duration||5*T);
+ const w=Math.sqrt(d.k/d.m),T=2*Math.PI/Math.min(w,d.Om||w),duration=Math.max(d.minDuration||0,d.duration||Math.min(120,5*T));
+ N=Math.max(N,Math.ceil(duration*Math.max(w,d.Om*(d.harmonicOrder||1),d.maxDriveFrequency||0)*24/(2*Math.PI)));
  let rows=[],state=[d.x,d.v],h=duration/N;
  const f=(t,s)=>[s[1],(d.drive(t)-d.c*s[1]-d.k*s[0])/d.m];
  for(let i=0;i<=N;i++){
@@ -58,7 +59,7 @@ function movingBase(p,w,Y){
  return withPhase(damped(p.m,p.k,p.z,Math.hypot(a,b),r,0,0,'m','Absolute displacement'),Math.atan2(b,a));
 }
 function modelFor3(e,p){
- if(e.motion)return e.motion(p);
+ if(e.motion){const d=e.motion(p);if(Number.isFinite(p.t))d.minDuration=p.t;return d;}
  switch(e.id){
  case 'V03-02':return {m:p.I,k:p.C,c:2*p.z*Math.sqrt(p.I*p.C)+p.c*p.a**2,F:p.c*p.a*p.Y*p.Om,Om:p.Om,x:0,v:0,phase:Math.PI/2,unit:'rad',label:'Angle'};
  case 'V03-04':case 'V03-31':return movingBase(p,2*Math.PI*p.V/p.lambda,p.Y/100);
@@ -69,10 +70,11 @@ function modelFor3(e,p){
  case 'V03-34':return damped(1,p.w**2,p.z,p.Y/1000*(p.r*p.w)**2,p.r,0,0,'m','Relative displacement (unit-mass equivalent)');
  case 'V03-35':return damped(1,p.w**2,p.z,p.Y/1000*p.r**2*p.w**2,p.r,0,0,'m','Relative displacement (unit-mass equivalent)');
  case 'V03-36':return null;
+ case 'V03-39':{const d={m:p.m,k:p.k,c:0,F:p.F,Om:Math.sqrt((p.k+p.K)/p.m),x:-p.F/p.K,v:0,unit:'m',label:'Mass displacement (harmonic particular solution)'};d.stationary=t=>harmonicAt(d,t);return d;}
  case 'V03-46':case 'V03-47':{
  const F1=e.id==='V03-46'?4*p.F/Math.PI:p.F1,F2=e.id==='V03-46'?-4*p.F/(3*Math.PI):p.F2,n=e.id==='V03-46'?3:2,psi=e.id==='V03-46'?0:rad(p.psi);
  const a=damped(p.m,p.k,p.z,F1,p.r),b=withPhase(damped(p.m,p.k,p.z,F2,n*p.r),psi);
- a.stationary=t=>{const u=harmonicAt(a,t),v=harmonicAt(b,t);return[u[0]+v[0],u[1]+v[1]]};
+ a.harmonicOrder=n;a.stationary=t=>{const u=harmonicAt(a,t),v=harmonicAt(b,t);return[u[0]+v[0],u[1]+v[1]]};
  [a.x,a.v]=a.stationary(0);return a;}
  default:return null;
  }
@@ -80,7 +82,9 @@ function modelFor3(e,p){
 function frequencyFor3(e,p){
  if(e.frequency)return e.frequency(p);
  const id=e.id;
- if(['V03-03','V03-28','V03-34','V03-35'].includes(id))return{min:0,max:Math.max(3,p.r||0),at:r=>r*r*H(r,p.z),label:'Relative / base amplitude',xlabel:'Ω/ω₀',marker:p.r};
+ if(['V03-03','V03-28','V03-35'].includes(id))return{min:0,max:Math.max(3,p.r||0),at:r=>r*r*H(r,p.z),label:'Relative / base amplitude',xlabel:'Ω/ω₀',marker:p.r};
+ if(id==='V03-34')return{min:0,max:Math.max(1.5,p.r),at:r=>H(r,p.z),label:'Acceleration estimate / true amplitude',xlabel:'Ω/ω₀',marker:p.r};
+ if(id==='V03-36'||id==='V03-37'){const w=Math.sqrt(p.k/p.m),at=r=>{const Om=r*w;if(id==='V03-36')return Math.hypot(p.c,p.m*Om-p.k/Om);const a=1/p.c1,b=Om/p.k1;return p.F/(Om*Math.hypot(a/(a*a+b*b),p.m*Om-p.k/Om-b/(a*a+b*b)))};return{min:.05,max:Math.max(3,1.1*p.Om/w),at,label:id==='V03-36'?'Velocity impedance magnitude (N·s/m)':'Displacement amplitude (m)',xlabel:'Ω/ω₀',marker:p.Om/w};}
  if(['V03-04','V03-31','V03-33'].includes(id)){const r=p.r||2*Math.PI*p.V/p.lambda/Math.sqrt(p.k/p.m);return{min:0,max:Math.max(3,1.05*r),at:x=>baseResponse(x,p.z),label:id==='V03-33'?'Force transmissibility':'Absolute displacement / base',xlabel:'Ω/ω₀',marker:r};}
  if(['V03-05','V03-32'].includes(id))return{min:0,max:Math.max(3,p.r||0),at:r=>r*r*H(r,p.z),label:'Displacement / (mₑe/M)',xlabel:'Ω/ω₀',marker:p.r||1/Math.sqrt(1-2*p.z**2)};
  if(id==='V03-27')return{min:0,max:3,at:r=>2*p.z*r*H(r,p.z),label:'Displacement / support amplitude',xlabel:'Ω/ω₀',marker:p.r};
@@ -90,7 +94,7 @@ function frequencyFor3(e,p){
  if(id==='V03-42')return{min:.1,max:3,at:r=>{const C=p.C/1000,w=r/Math.sqrt(p.L*C);return p.E*Math.hypot(1/p.R,w*C-1/(w*p.L))},label:'Input current (A)',xlabel:'Ω/ω₀',marker:p.r};
  if(['V03-44','V03-45','V03-46','V03-47','V03-50'].includes(id))return null;
  const d=modelFor3(e,p);
- if(d&&d.c>0){const w=Math.sqrt(d.k/d.m),z=d.c/(2*Math.sqrt(d.m*d.k));
+ if(d&&d.c>0&&Math.abs(d.F)>1e-12){const w=Math.sqrt(d.k/d.m),z=d.c/(2*Math.sqrt(d.m*d.k));
  return{min:0,max:Math.max(3,d.Om/w),at:r=>H(r,z),label:'Normalized constant-force displacement',xlabel:'Ω/ω₀',marker:d.Om/w,z,standard:true};}
  return null;
 }
