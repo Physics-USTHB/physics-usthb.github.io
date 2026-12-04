@@ -4,7 +4,7 @@ const exercises=[...chapter2A,...chapter2B,...chapter2C,...chapter2D];
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 const all=exercises, prefix='physics-usthb:vibrations:';
 const key=id=>prefix+id.toLowerCase()+':mastered';
-let ex=exercises[0], p={}, noteMemory={}, completed=new Set();
+let ex=null, p={}, noteMemory={}, completed=new Set();
 for(const e of all){try{if(localStorage.getItem(key(e.id))==='yes')completed.add(e.id)}catch(err){}}
 const format=x=>Math.abs(x)<1e-12?'0':Number(x.toPrecision(6)).toString();
 function element(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
@@ -64,7 +64,7 @@ function measuredGraph(svg){
  let pts=[],xlabel='Time (s)',ylabel='Displacement (cm)',mode='points';
  if(ex.id==='V02-12')pts=[[0,p.A1],[p.Td,p.A1*p.r]];
  else if(ex.id==='V02-56')pts=[[0,p.A0],[p.N*p.Td,p.A0*p.r]];
- else if(ex.id==='V02-57'){pts=Array.from({length:81},(_,i)=>{const t=3*p.half*i/80;return[t,100*p.A*2**(-t/p.half)]});ylabel='Amplitude envelope (cm)';mode='curve'}
+ else if(ex.id==='V02-57'){pts=Array.from({length:81},(_,i)=>{const t=3*p.half*i/80;return[t,100*p.A*Math.hypot(1,Math.LN2*p.Td/(2*Math.PI*p.half))*2**(-t/p.half)]});ylabel='Amplitude envelope (cm)';mode='curve'}
  else if(ex.id==='V02-58'){pts=Array.from({length:81},(_,i)=>{const t=5*i/(80*p.l1);return[t,p.A1*Math.exp(-p.l1*t)+p.A2*Math.exp(-p.l2*t)]});ylabel='Displacement (m)';mode='curve'}
  else if(ex.id==='V02-59'){const u=p.T*p.et/100;const {sx,sy}=axes(svg,[Math.max(0,p.T-3*u),p.T+3*u],[0,1],'Period (s)','Measured mean ± standard uncertainty');line(svg,sx(p.T-u),sy(.5),sx(p.T+u),sy(.5),'#14748d',3);for(const x of [p.T-u,p.T+u])line(svg,sx(x),sy(.44),sx(x),sy(.56),'#14748d',2);node(svg,'circle',{cx:sx(p.T),cy:sy(.5),r:5,fill:'#a66d23'});return true}
  else if(ex.id==='V02-60'){pts=[[0,p.A0],[1,p.A0*p.r]];xlabel='Complete cycle index';ylabel='Positive peak (cm)'}
@@ -97,7 +97,7 @@ function updateMotion(){
  if(!ex.motion){trace=null;return}
  const model=ex.motion(p);trace=buildTrace(model);
  $('motionTime').max=String(trace.series[0].rows.length-1);
- $('motionNote').textContent=model.kind==='pendulum'||model.kind==='duffing'||model.kind==='quadratic'?'Nonlinear response integrated with fixed-step fourth-order Runge–Kutta.':model.kind==='dry'?'Exact piecewise sliding solution with a sticking condition.':model.kind==='iso'?'Exact positive-half-line nonlinear solution.':model.kind==='comparison'?'Three analytical responses with identical initial conditions.':'Analytical response of the stable linear model (linearized where stated). Initial conditions are illustrative unless specified in the exercise.';
+ $('motionNote').textContent=model.kind==='nonlinear'||model.kind==='pendulum'||model.kind==='duffing'||model.kind==='quadratic'?'Nonlinear response integrated with fixed-step fourth-order Runge–Kutta.':model.kind==='dry'?'Exact piecewise sliding solution with a sticking condition.':model.kind==='iso'?'Exact positive-half-line nonlinear solution.':model.kind==='comparison'?'Analytical responses compared using identical initial conditions.':'Analytical response of the stable linear model (linearized where stated). Initial conditions are illustrative unless specified in the exercise.';
  $('motionLegend').replaceChildren(...trace.series.map((s,i)=>{const tag=element('span',s.name);tag.style.color=palette[i];return tag}));
  drawMotion();
 }
@@ -125,7 +125,49 @@ function drawMotionCursor(){
   const card=element('div',undefined,'result');
   card.append(element('small',s.name),element('strong',format(row[1])+' '+trace.unit),element('small','Rate: '+format(row[2])+' '+(trace.unit==='C'?'A':trace.unit+'/s')),element('small','Energy: '+format(row[3])+' J'));boxes.push(card);
  }
- $('motionReadout').replaceChildren(...boxes);
+ $('motionReadout').replaceChildren(...boxes);drawPhysical2(idx);
+}
+function drawPhysical2(idx){
+ const svg=$('physicalMotion'),note=$('physicalMotionNote');svg.replaceChildren();
+ const n=Number(ex.id.slice(-2)),springIds=[1,13,15,16,17,18,19,20,22,24,44,45,46,47,48,54,55],pendIds=[25,37,42],obliqueIds=[31,32],known=springIds.includes(n)||pendIds.includes(n)||obliqueIds.includes(n)||[34,35,39].includes(n);
+ if(!known){svg.setAttribute('hidden','');note.hidden=true;return}
+ svg.removeAttribute('hidden');note.hidden=false;
+ const series=trace.series,scale=27/Math.max(1e-8,...series.flatMap(s=>s.rows.map(r=>Math.abs(r[1]))));
+ node(svg,'title',{},'Illustrative instantaneous configuration');
+ const block=(x,y,label,w=42,h=28)=>{node(svg,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,label,{'text-anchor':'middle','font-size':10})};
+ if(obliqueIds.includes(n)){
+  const x=series[0].rows[idx][1],max=Math.max(p.h,...series[0].rows.map(r=>Math.abs(r[1]))),g=85/max,X=160+g*x,Y=85,H=g*p.h;
+  line(svg,15,Y+17,315,Y+17);line(svg,160,5,160,175,'#8798a4',1,'4 4');
+  const top=Math.max(8,Y-H),bottom=Math.min(168,Y+H);connector(svg,'S',160,top,X,Y,'k');if(n===32)connector(svg,'S',160,bottom,X,Y,'k');block(X,Y,'m',30,26);
+  note.textContent='Exact nonlinear coordinate motion; spring geometry is scaled to fit the diagram.';
+ }else if(pendIds.includes(n)){
+  const q=series[0].rows[idx][1],X=160+105*Math.sin(q),Y=73+105*Math.cos(q);
+  line(svg,125,73,195,73,'#647a8a',3);line(svg,160,73,160,178,'#8798a4',1,'4 4');line(svg,160,73,X,Y,'#14748d',3);node(svg,'circle',{cx:X,cy:Y,r:10,fill:'#14748d'});text(svg,X+13,Y+4,'m');
+  note.textContent='Angular motion in radians; V02-25 uses the reduced physical-pendulum model. Rod lengths and mass distribution are illustrative.';
+ }else if(n===34){
+  const x=series[0].rows[idx][1]*scale;poly(svg,[[70,15],[70,155],[250,155],[250,15]],'#647a8a',3);poly(svg,[[94,15],[94,131],[226,131],[226,15]],'#647a8a',3);
+  poly(svg,[[82,70-x],[82,143],[238,143],[238,70+x]],'#14748d',19);line(svg,68,70-x,96,70-x,'#14748d',2);line(svg,224,70+x,252,70+x,'#14748d',2);
+  note.textContent='The two free surfaces move in opposite directions with equal displacement magnitudes. Motion is amplified.';
+ }else if(n===35){
+  series.forEach((s,i)=>{const X=85+i*160,Y=77+s.rows[idx][1]*scale;node(svg,'rect',{x:X-42,y:Y,width:84,height:83-Y+69,fill:'#e9f3f6'});poly(svg,[[X-42,28],[X-42,155],[X+42,155],[X+42,28]],'#647a8a',2);block(X,Y,'piston',84,17);text(svg,X,18,s.name,{'text-anchor':'middle','font-size':10})});
+  note.textContent='Positive displacement compresses the gas. Both linearized thermodynamic models use the same initial displacement.';
+ }else if(n===39){
+  const re=p.l0/(1-p.f*p.f),x=series[0].rows[idx][1],g=125/Math.max(re+.03,.04),X=22+g*(re+x);
+  line(svg,22,80,305,80,'#647a8a',4);connector(svg,'S',22,80,X,80,'k');block(X,80,'m',24,24);text(svg,18,145,'Radius = '+format(re+x)+' m');
+  note.textContent='Radial motion in the rotating frame, not the inertial path. The equilibrium radius is included.';
+ }else{
+  const count=series.length;
+  for(const [i,s] of series.entries()){
+   const y=count===1?89:39+i*53,X=185+s.rows[idx][1]*scale,rolling=n===13||n===24,vertical=n===18;
+   if(vertical){const Y=86+s.rows[idx][1]*scale;line(svg,100,15,230,15,'#647a8a',3);connector(svg,'S',165,15,165,Y-14,'k');block(165,Y,'m');line(svg,110,86,225,86,'#8798a4',1,'4 4');continue}
+   line(svg,16,y+17,307,y+17);line(svg,16,y-17,16,y+17);line(svg,185,y-19,185,y+18,'#8798a4',1,'4 4');connector(svg,'S',16,y,X-21,y,'');
+   if(rolling){node(svg,'circle',{cx:X,cy:y,r:17,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});const a=s.rows[idx][1]/p.R;line(svg,X,y,X+16*Math.sin(a),y-16*Math.cos(a),'#14748d',2)}
+   else block(X,y,'m');
+   if(n===13||n>=44&&n<=48)connector(svg,'H',16,y+12,X-21,y+12,'');
+   text(svg,260,y-4,count>1?s.name:'',{'text-anchor':'middle','font-size':9});
+  }
+  note.textContent='Reduced-coordinate motion, with a common amplified displacement scale and a dashed equilibrium reference. Equivalent elements represent the original configuration; the original schematic defines the actual geometry.';
+ }
 }
 function tickMotion(now){
  const end=Number($('motionTime').max),idx=Math.min(end,Math.round(playIndex+(now-playStart)*end/10000));
@@ -151,12 +193,12 @@ function update(){
 }
 function drawGraph(){
  const svg=$('graph'),d=ex.params[Number($('sweep').value)||0],index=Number($('quantity').value)||0;if(!d)return;
- const samples=Array.from({length:81},(_,i)=>{const x=d.key==='model'||d.key==='N'?d.min+Math.round((d.max-d.min)*i/80):d.min+(d.max-d.min)*i/80;return[x,ex.solve({...p,[d.key]:x})[index]]});
+ const discrete=d.key==='model'||d.key==='N',samples=Array.from({length:discrete?Math.round((d.max-d.min)/d.step)+1:81},(_,i)=>{const x=discrete?d.min+i*d.step:d.min+(d.max-d.min)*i/80;return[x,ex.solve({...p,[d.key]:x})[index]]});
  const v=ex.solve(p)[index],ys=samples.map(a=>a[1]).concat(v);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.07||Math.max(1,Math.abs(lo)*.1);lo-=pad;hi+=pad;
  const sx=x=>55+(x-d.min)/(d.max-d.min)*260,sy=y=>175-(y-lo)/(hi-lo)*150;
  svg.replaceChildren();node(svg,'title',{},ex.checks[index][0]+' versus '+d.label);
- for(let i=0;i<=4;i++){const y=lo+(hi-lo)*i/4;line(svg,55,sy(y),315,sy(y),'#dce5ee',1);text(svg,49,sy(y)+3,format(y),{'text-anchor':'end','font-size':9});const x=d.min+(d.max-d.min)*i/4;text(svg,sx(x),190,format(x),{'text-anchor':'middle','font-size':9})}
- line(svg,55,25,55,175);line(svg,55,175,315,175);poly(svg,samples.map(([x,y])=>[sx(x),sy(y)]),'#14748d',2.5);node(svg,'circle',{cx:sx(p[d.key]),cy:sy(v),r:5,fill:'#a66d23',stroke:'white','stroke-width':1.2});
+ for(let i=0;i<=4;i++){const y=lo+(hi-lo)*i/4;line(svg,55,sy(y),315,sy(y),'#dce5ee',1);text(svg,49,sy(y)+3,format(y),{'text-anchor':'end','font-size':9});if(!discrete){const x=d.min+(d.max-d.min)*i/4;text(svg,sx(x),190,format(x),{'text-anchor':'middle','font-size':9})}}if(discrete)for(const [x] of samples)text(svg,sx(x),190,format(x),{'text-anchor':'middle','font-size':9});
+ line(svg,55,25,55,175);line(svg,55,175,315,175);if(discrete){for(const [x,y] of samples)node(svg,'circle',{cx:sx(x),cy:sy(y),r:4,fill:'#14748d'})}else poly(svg,samples.map(([x,y])=>[sx(x),sy(y)]),'#14748d',2.5);node(svg,'circle',{cx:sx(p[d.key]),cy:sy(v),r:5,fill:'#a66d23',stroke:'white','stroke-width':1.2});
  text(svg,55,14,ex.checks[index][0]+(ex.checks[index][1]?' ('+ex.checks[index][1]+')':''),{'font-size':10});text(svg,185,209,d.label+(d.unit?' ('+d.unit+')':''),{'text-anchor':'middle','font-size':10});
  $('graphText').textContent='At '+d.label+' = '+format(p[d.key])+' '+d.unit+', '+ex.checks[index][0].toLowerCase()+' = '+format(v)+' '+ex.checks[index][1]+'.';
 }
