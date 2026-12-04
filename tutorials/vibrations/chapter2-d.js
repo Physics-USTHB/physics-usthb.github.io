@@ -136,6 +136,6 @@ E(60,'Distinguish viscous, dry-friction and quadratic-drag decay','Advanced exte
 [P('model','Model index (1, 2 or 3)','',1,1,3,1),P('A0','Initial positive peak','cm',10,5,20,1),P('r','First-cycle ratio','',.8,.6,.95,.05)],
 ['Derive predictions for the third positive peak in all three models from the first two peaks.','Compute third peak for the selected model and compare alternatives.','Explain why noisy data and sticking require additional measurements.'],
 [S('Third peak, selected model','cm'),S('Viscous third peak','cm'),S('Dry-friction third peak (if reached)','cm'),S('Quadratic-drag approximate third peak','cm')],
-p=>{const v=p.A0*p.r**2,d=p.A0*(2*p.r-1),q=p.A0/(2/p.r-1);return[[v,d,q][p.model-1],v,d,q]},
+p=>{const v=p.A0*p.r**2,d=p.A0*(2*p.r-1),q=p.A0/(2/p.r-1);return[[v,d,q][Math.round(p.model)-1],v,d,q]},
 ['A₁=rA₀. Viscous: A₂=rA₁=r²A₀. Dry friction: d=A₀−A₁ and A₂=A₁−d=(2r−1)A₀, provided sliding persists through that maximum. The chosen ratios keep that positive maximum beyond the sticking band.','Weak quadratic drag: energy averaging gives dA/dt approximately proportional to −A², so over nearly constant periods 1/A grows approximately linearly. Then 1/A₂=2/A₁−1/A₀, yielding A₂=A₀/(2/r−1).','These are ideal candidate laws; real damping may combine mechanisms. Inspect multiple peaks and residuals rather than identifying a mechanism from only two points. The quadratic result is a weak-damping approximation, not an exact solution.'],diagrams.experiment)
 ];
