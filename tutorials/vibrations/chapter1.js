@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 const first={id:'V01-01',title:'Particle constrained to a vertical circle'};
 const all=[first,...exercises], prefix='physics-usthb:vibrations:';
 const key=id=>prefix+id.toLowerCase()+':mastered';
-let ex=exercises[0], p={}, noteMemory={}, completed=new Set();
+let ex=null, p={}, noteMemory={}, completed=new Set();
 for(const e of all){try{if(localStorage.getItem(key(e.id))==='yes')completed.add(e.id)}catch(err){}}
 const format=x=>Math.abs(x)<1e-12?'0':Number(x.toPrecision(6)).toString();
 function element(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
@@ -50,6 +50,8 @@ function drawDiagram(){
   node(svg,'ellipse',{cx:160,cy:112,rx:83,ry:24,fill:'none',stroke:'#8798a4','stroke-dasharray':'4 3'});
   node(svg,'ellipse',{cx:160,cy:112,rx:71,ry:83,fill:'none',stroke:'#8798a4'});
   arrow(svg,160,112,160,17,'#647a8a');text(svg,170,20,'+z');line(svg,160,112,x,y,'#14748d',2);ball(x,y,'m');text(svg,15,218,'θ = '+p.deg+'°; meridian shown at fixed azimuth');
+ }else if(id==='V01-04'){
+  animatedGeometry=true;const a=[54,151],b=[265,65],f=p.m2/(p.m1+p.m2),gx=a[0]+f*(b[0]-a[0]),gy=a[1]+f*(b[1]-a[1]);line(svg,...a,...b,'#14748d',3);ball(...a,'m₁');ball(...b,'m₂');node(svg,'circle',{cx:gx,cy:gy,r:5,fill:'#a66d23'});text(svg,gx-5,gy-12,'G');text(svg,15,197,'d₁ = '+format(p.L*f)+' m; d₂ = '+format(p.L*(1-f))+' m');text(svg,15,218,'G shifts with the selected mass ratio.');
  }else if(id==='V01-05'){
   animatedGeometry=true;const x=188+100*p.x;line(svg,25,65,25,168,'#647a8a',4);line(svg,25,168,305,168,'#647a8a',3);line(svg,188,75,188,174,'#8798a4',1,'4 4');connector(svg,'S',25,140,x-23,140,'k');
   node(svg,'rect',{x:x-23,y:116,width:46,height:49,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,145,'m',{'text-anchor':'middle'});text(svg,15,218,'x = '+format(p.x)+' m; dashed line: equilibrium');
@@ -64,12 +66,12 @@ function drawDiagram(){
   if(rolling){node(svg,'circle',{cx:X,cy:Y,r:26,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});node(svg,'circle',{cx:X,cy:Y,r:3,fill:'#142b40'});line(svg,X,Y,X+26*nx,Y+26*ny,'#14748d');text(svg,X+8,Y-9,'R')}
   else {const g=node(svg,'g',{transform:'translate('+X+' '+Y+') rotate('+p.deg+')'});node(g,'rect',{x:-21,y:-14,width:42,height:28,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(g,0,4,'m',{'text-anchor':'middle'});}
   if(id==='V01-14'){const A=at(9,h),B=at(pos-21,h);connector(svg,'S',...A,...B,'k')}
-  if(id==='V01-08'){arrow(svg,X,Y,X+40*ux,Y+40*uy);text(svg,X+43*ux,Y+43*uy-7,'F');if(p.mu>0){arrow(svg,X,Y,X-36*ux,Y-36*uy,'#647a8a');text(svg,X-39*ux-12,Y-39*uy-6,'f')}}
+  if(id==='V01-08'){if(p.F>0){arrow(svg,X,Y,X+40*ux,Y+40*uy);text(svg,X+43*ux,Y+43*uy-7,'F');}if(p.mu>0){arrow(svg,X,Y,X-36*ux,Y-36*uy,'#647a8a');text(svg,X-39*ux-12,Y-39*uy-6,'f')}}
   if(id==='V01-07'){const A=at(pos,0);arrow(svg,A[0],A[1],A[0]-31*ux,A[1]-31*uy,'#647a8a');text(svg,A[0]-38*ux,A[1]-38*uy+10,'f')}
   if(id==='V01-23'){line(svg,15,end[1]+15,310,end[1]+15);for(const f of [.22,.78])node(svg,'circle',{cx:30+(end[0]-30)*f,cy:end[1]+7,r:7,fill:'#e9f3f6',stroke:'#647a8a'});text(svg,35,end[1]-8,'M');arrow(svg,40,end[1]+29,100,end[1]+29);text(svg,104,end[1]+33,'X')}
   text(svg,15,230,'β = '+p.deg+'°; positive sliding coordinate downhill');
  }else if(['V01-06','V01-11','V01-17','V01-24','V01-26'].includes(id)){
-  animatedGeometry=true;const x=160,y=28,len=id==='V01-24'?60+36*p.r:120;
+  animatedGeometry=true;const x=160,y=28,len=id==='V01-24'?Math.min(145,60+36*p.r):120;
   if(id==='V01-26'){line(svg,35,20,285,20,'#647a8a',3);node(svg,'rect',{x:135,y:8,width:50,height:20,fill:'#dbe6ed',stroke:'#647a8a'});arrow(svg,185,8,245,8);text(svg,250,12,'s(t)')}else pivot(x,y);
   const [X,Y]=rod(x,y,len,deg,id==='V01-24'?'r':'L',id==='V01-24');
   if(id==='V01-17'){const gx=(X+x)/2,gy=(Y+y)/2;node(svg,'circle',{cx:gx,cy:gy,r:5,fill:'#a66d23'});text(svg,gx+8,gy,'G');arrow(svg,gx,gy,gx,gy+30);text(svg,gx+7,gy+29,'mg')}
@@ -84,7 +86,7 @@ function drawDiagram(){
   animatedGeometry=true;const scale=Math.min(110/Math.max(Math.abs(p.x),.1),125/p.h),x=160+scale*p.x,y=179,ay=y-p.h*scale;
   line(svg,18,y+15,302,y+15);line(svg,160,ay,160,y,'#8798a4',1,'4 4');node(svg,'circle',{cx:160,cy:ay,r:4,fill:'#142b40'});connector(svg,'S',160,ay,x,y,'k');node(svg,'rect',{x:x-17,y:y-15,width:34,height:30,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,'m',{'text-anchor':'middle'});text(svg,165,(ay+y)/2,'h');text(svg,15,218,'x = '+format(p.x)+' m');
  }else if(id==='V01-16'){
-  animatedGeometry=true;const x=160,y=120,X=x+90*Math.cos(deg),Y=y-90*Math.sin(deg);line(svg,35,y,285,y,'#8798a4',1,'4 4');line(svg,x,y,X,Y,'#14748d',4);node(svg,'circle',{cx:x,cy:y,r:4,fill:'#142b40'});if(p.F!==0)arrow(svg,X,Y,X,Y-35*Math.sign(p.F));text(svg,X+7,Y-22*Math.sign(p.F),'F');text(svg,(x+X)/2,(y+Y)/2-8,'a');text(svg,15,218,'θ = '+p.deg+'°');
+  animatedGeometry=true;const x=160,y=120,X=x+90*Math.cos(deg),Y=y-90*Math.sin(deg);line(svg,35,y,285,y,'#8798a4',1,'4 4');line(svg,x,y,X,Y,'#14748d',4);node(svg,'circle',{cx:x,cy:y,r:4,fill:'#142b40'});if(p.F!==0){arrow(svg,X,Y,X,Y-35*Math.sign(p.F));text(svg,X+7,Y-22*Math.sign(p.F),'F');}text(svg,(x+X)/2,(y+Y)/2-8,'a');text(svg,15,218,'θ = '+p.deg+'°');
  }else schematic(svg,ex.diagram);
  $('diagramNote').textContent=animatedGeometry?'Geometry responds to the selected coordinates; visual scale is illustrative.':'Original fixed schematic, not to scale. Parameter values and the graph respond to your controls.';
 }
@@ -130,11 +132,11 @@ function reset(random){for(const d of ex.params){const n=Math.round((d.max-d.min
 $('filter').addEventListener('input',filter);$('prev').addEventListener('click',()=>navigate(-1));$('next').addEventListener('click',()=>navigate(1));$('reset').addEventListener('click',()=>reset(false));$('variant').addEventListener('click',()=>reset(true));$('clearAnswers').addEventListener('click',clearAnswers);
 $('sweep').addEventListener('change',drawGraph);$('quantity').addEventListener('change',drawGraph);
 $('answers').addEventListener('submit',e=>{e.preventDefault();const expected=ex.solve(p);let count=0;
- ex.checks.forEach((a,i)=>{const raw=$('answer-'+i).value.trim(),v=Number(raw),t=expected[i],ok=raw!==''&&Number.isFinite(v)&&(a[2]?v===t:Math.abs(v-t)<=Math.max(.005,.01*Math.abs(t)));const f=$('feedback-'+i);f.textContent=ok?'Correct':'Check your derivation, units and sign';f.className=ok?'ok':'bad';if(ok)count++});
+ ex.checks.forEach((a,i)=>{const raw=$('answer-'+i).value.trim(),v=Number(raw),t=expected[i],ok=raw!==''&&Number.isFinite(v)&&(a[2]?v===t:Math.abs(v-t)<=Math.max(.000001,.01*Math.abs(t)));const f=$('feedback-'+i);f.textContent=ok?'Correct':'Check your derivation, units and sign';f.className=ok?'ok':'bad';if(ok)count++});
  $('feedback').textContent=count+' of '+expected.length+' correct. '+(count===expected.length?'Numerical checks complete; compare the full derivation with your work.':'Use the hints and try again.');
  if(count===expected.length){completed.add(ex.id);try{localStorage.setItem(key(ex.id),'yes')}catch(err){}refreshProgress()}
 });
 $('clearProgress').addEventListener('click',()=>{if(!confirm('Clear all Chapter 1 numerical completion flags and in-session working notes?'))return;for(const e of all){try{localStorage.removeItem(key(e.id))}catch(err){}}completed.clear();noteMemory={};$('notes').value='';clearAnswers();refreshProgress()});
-window.addEventListener('hashchange',()=>{load(location.hash.slice(1));$('problem').focus()});
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(exercises.some(e=>e.id===id)){load(id);$('problem').focus()}});
 window.addEventListener('storage',e=>{if(e.key===null||e.key.startsWith(prefix)){completed.clear();for(const e of all){try{if(localStorage.getItem(key(e.id))==='yes')completed.add(e.id)}catch(err){}}refreshProgress()}});
 load(location.hash.slice(1));
