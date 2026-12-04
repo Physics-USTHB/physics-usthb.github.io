@@ -125,7 +125,7 @@ const chapter1C = [
     "id": "V01-24",
     "title": "Elastic pendulum",
     "level": "Advanced",
-    "statement": "A mass m is attached to a massless ideal spring k of natural length ℓ₀ and can move in a vertical plane. Its polar coordinates are radius r>0 from the fixed pivot and angle θ from the downward vertical. At the chosen instant its radial velocity is u and angular velocity is w.",
+    "statement": "A mass m is attached to a massless ideal spring k of natural length ℓ₀ and can move in a vertical plane. The ideal spring exerts an axial force in tension and compression. Its polar coordinates are radius r>0 from the fixed pivot and angle θ from the downward vertical. At the chosen instant its radial velocity is u and angular velocity is w.",
     "theory": "The polar metric gives speed squared ṙ²+r²θ̇²; gravity couples radial and angular coordinates.",
     "params": [
       {
@@ -634,7 +634,7 @@ const chapter1C = [
     "id": "V01-29",
     "title": "Spring-loaded bead in a rotating radial slot",
     "level": "Advanced",
-    "statement": "A bead m slides frictionlessly along a radial slot in a horizontal disc forced to rotate at prescribed constant angular speed Ω. A radial spring k of natural length ℓ₀ connects the bead to the centre. Its current radius r is positive. Ignore gravity's constant contribution and end stops.",
+    "statement": "A bead m slides frictionlessly along a radial slot in a horizontal disc forced to rotate at prescribed constant angular speed Ω. A radial spring k of natural length ℓ₀ connects the bead to the centre and supports compression as well as tension. Its current radius r is positive. Ignore gravity's constant contribution and end stops.",
     "theory": "Because the rotation is prescribed, r is the only independent generalized coordinate. The inertial speed squared is ṙ²+Ω²r².",
     "params": [
       {
@@ -794,7 +794,7 @@ const chapter1C = [
     ],
     "solve": p=>[(p.e-p.R*p.i-p.q/p.C)/p.L,.5*p.L*p.i**2+p.q**2/(2*p.C),p.R*p.i**2],
     "solution": [
-      "Generalized coordinate q; T=½Lq̇², U=q²/(2C), D=½Rq̇², Q=e(t). The terms have units of energy (D has units of power).",
+      "Generalized coordinate q; T=½Lq̇², U=q²/(2C), D=½Rq̇², Q=e(t). T and U have units of energy; D has units of power.",
       "Lq̈+Rq̇+q/C=e(t). With i=q̇, this is Kirchhoff’s law L di/dt+Ri+q/C=e(t).",
       "E=½Li²+q²/(2C), and Ė=e i−Ri². For e=0, R=0 the ideal circuit oscillates at 1/√(LC).",
       "The force–voltage analogy maps m↔L, c↔R, k↔1/C, x↔q, and force↔voltage. This is an optional bridge to later electrical oscillation exercises."
