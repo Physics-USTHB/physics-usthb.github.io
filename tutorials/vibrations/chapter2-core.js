@@ -46,3 +46,56 @@ const diagrams={
  radial:'C 160 115 94|L 160 115 235 46|D 160 115|S 160 115 220 60 k|C 220 60 11|T 233 55 m|T 192 98 r|T 78 24 Ω',
  string:'L 20 110 160 145|L 160 145 300 110|D 20 110|D 300 110|C 160 145 10|L 20 110 300 110|T 55 100 T₀|T 235 100 T₀|T 140 168 x',
 };
+
+// Time traces: exact analytical linear, exact dry-friction segments and isochronous motion,
+// or fixed-step RK4 for the explicitly labelled nonlinear examples.
+function modelEnergy(d,x,v){
+ if(d.kind==='pendulum')return .5*d.m*d.l**2*v*v+d.m*G*d.l*(1-Math.cos(x));
+ if(d.kind==='iso')return .5*d.m*(v*v+d.w*d.w*(x*x+d.a**4/(x*x)));
+ if(d.kind==='duffing')return .5*d.m*v*v+.5*d.k*x*x+.25*d.beta*x**4;
+ return .5*d.m*v*v+.5*d.k*x*x;
+}
+function durationFor(d){
+ if(d.kind==='pendulum')return 3*d.period;
+ if(d.kind==='iso')return 4*Math.PI/d.w;
+ if(d.kind==='comparison')return Math.max(...d.models.map(durationFor));
+ const w=Math.sqrt(d.k/d.m),T=2*Math.PI/w,z=(d.c||0)/(2*Math.sqrt(d.m*d.k));
+ if(z>=1){const tau=(z+Math.sqrt(Math.max(0,z*z-1)))/w;return Math.min(120,Math.max(4*T,5*tau))}
+ if(z>0)return Math.min(120,Math.max(4*T,Math.min(8*T,4/(z*w))));
+ return 4*T;
+}
+function dryAt(d,t){
+ const w=Math.sqrt(d.k/d.m),half=Math.PI/w,shift=d.F/d.k;let x=d.x,n=Math.floor(t/half),rem=t-n*half;
+ for(let i=0;i<n;i++){if(Math.abs(x)<=shift+1e-12)return[x,0];x=2*Math.sign(x)*shift-x}
+ if(Math.abs(x)<=shift+1e-12)return[x,0];
+ const eq=Math.sign(x)*shift;
+ return[eq+(x-eq)*Math.cos(w*rem),-(x-eq)*w*Math.sin(w*rem)];
+}
+function buildTrace(d,duration=durationFor(d),N=600){
+ const models=d.kind==='comparison'?d.models:[d], dt=duration/N;
+ return {duration,unit:d.unit,label:d.label,series:models.map((a,j)=>{
+  const rows=[];let state=[a.x,a.v];
+  const f=a.kind==='pendulum'?(_,s)=>[s[1],-G/a.l*Math.sin(s[0])]:a.kind==='quadratic'?(_,s)=>[s[1],(-a.k*s[0]-a.b*Math.abs(s[1])*s[1])/a.m]:a.kind==='duffing'?(_,s)=>[s[1],(-a.k*s[0]-a.beta*s[0]**3)/a.m]:null;
+  for(let i=0;i<=N;i++){
+   const t=i*dt;
+   if(f&&i>0){for(let k=0;k<8;k++)state=rk4(f,state,(i-1)*dt+k*dt/8,dt/8)}
+   else if(a.kind==='dry')state=dryAt(a,t);
+   else if(a.kind==='iso'){const b=a.x,M=(b*b+a.a**4/(b*b))/2,H=b*b-M,x=Math.sqrt(M+H*Math.cos(2*a.w*t));state=[x,-a.w*H*Math.sin(2*a.w*t)/x]}
+   else if(!f)state=freeResponse(a.m,a.k,a.c,a.x,a.v,t);
+   rows.push([t,state[0],state[1],modelEnergy(a,...state)]);
+  }
+  return {name:a.name||d.label||'Response',rows,model:a};
+ })};
+}
+function potentialFor(id,p){
+ switch(id){
+ case 'V02-09':return{min:-1.5*p.a,max:1.5*p.a,U:x=>.5*p.k*Math.min(x*x,p.a*p.a),points:[-p.a,0,p.a],xlabel:'x (m)'};
+ case 'V02-10':return{min:-3*p.a,max:3*p.a,U:x=>p.B*x/(x*x+p.a*p.a),points:[-p.a,p.a],xlabel:'x (m)'};
+ case 'V02-11':return{min:p.a/(p.ratio*1.25),max:p.a*p.ratio*1.1,U:x=>.5*p.m*p.w**2*(x*x+p.a**4/(x*x)),points:[p.a/p.ratio,p.a,p.a*p.ratio],xlabel:'x (m)'};
+ case 'V02-31':case 'V02-32':return{min:-1.8*p.h,max:1.8*p.h,U:x=>(id==='V02-32'?1:.5)*p.k*(Math.hypot(p.h,x)-p.lambda*p.h)**2,points:p.lambda>1?[-p.h*Math.sqrt(p.lambda**2-1),0,p.h*Math.sqrt(p.lambda**2-1)]:[0],xlabel:'x (m)'};
+ case 'V02-33':return{min:-Math.PI,max:Math.PI,U:x=>.5*p.k*(Math.sqrt(p.a**2+(p.a+p.gap)**2-2*p.a*(p.a+p.gap)*Math.cos(x))-p.lambda*p.gap)**2,points:[0],xlabel:'θ (rad)'};
+ case 'V02-40':return{min:-1.2*p.A,max:1.2*p.A,U:x=>.5*p.k*x*x+.25*p.eps*p.k/p.A**2*x**4,points:[0,p.A],xlabel:'x (m)'};
+ case 'V02-41':return{min:-1.5*p.b,max:1.5*p.b,U:x=>p.a*(x*x-p.b*p.b)**2/4,points:[-p.b,0,p.b],xlabel:'x (m)'};
+ default:return null;
+ }
+}
