@@ -97,7 +97,7 @@ function updateMotion(){
  if(!ex.motion){trace=null;return}
  const model=ex.motion(p);trace=buildTrace(model);
  $('motionTime').max=String(trace.series[0].rows.length-1);
- $('motionNote').textContent=model.kind==='nonlinear'||model.kind==='pendulum'||model.kind==='duffing'||model.kind==='quadratic'?'Nonlinear response integrated with fixed-step fourth-order Runge–Kutta.':model.kind==='dry'?'Exact piecewise sliding solution with a sticking condition.':model.kind==='iso'?'Exact positive-half-line nonlinear solution.':model.kind==='comparison'?'Analytical responses compared using identical initial conditions.':'Analytical response of the stable linear model (linearized where stated). Initial conditions are illustrative unless specified in the exercise.';
+ $('motionNote').textContent=model.kind==='nonlinear'||model.kind==='pendulum'||model.kind==='duffing'||model.kind==='quadratic'?'Nonlinear response integrated with fixed-step fourth-order Runge–Kutta.':model.kind==='well'?'Exact harmonic motion inside the finite well and uniform motion outside. At the threshold playback selects rest at the boundary.':model.kind==='dry'?'Exact piecewise sliding solution with a sticking condition.':model.kind==='iso'?'Exact positive-half-line nonlinear solution.':model.kind==='comparison'?'Analytical responses compared using identical initial conditions.':'Analytical response of the stable linear model (linearized where stated). Initial conditions are illustrative unless specified in the exercise.';
  $('motionLegend').replaceChildren(...trace.series.map((s,i)=>{const tag=element('span',s.name);tag.style.color=palette[i];return tag}));
  drawMotion();
 }
@@ -129,21 +129,39 @@ function drawMotionCursor(){
 }
 function drawPhysical2(idx){
  const svg=$('physicalMotion'),note=$('physicalMotionNote');svg.replaceChildren();
- const n=Number(ex.id.slice(-2)),springIds=[1,13,15,16,17,18,19,20,22,24,44,45,46,47,48,54,55],pendIds=[25,37,42],obliqueIds=[31,32],known=springIds.includes(n)||pendIds.includes(n)||obliqueIds.includes(n)||[34,35,39].includes(n);
+ const n=Number(ex.id.slice(-2)),springIds=[1,13,15,16,17,18,19,20,22,24,44,45,46,47,48,54,55],pendIds=[25,37,42],obliqueIds=[31,32],known=springIds.includes(n)||pendIds.includes(n)||obliqueIds.includes(n)||[9,23,34,35,39].includes(n);
  if(!known){svg.setAttribute('hidden','');note.hidden=true;return}
  svg.removeAttribute('hidden');note.hidden=false;
  const series=trace.series,scale=27/Math.max(1e-8,...series.flatMap(s=>s.rows.map(r=>Math.abs(r[1]))));
  node(svg,'title',{},'Illustrative instantaneous configuration');
  const block=(x,y,label,w=42,h=28)=>{node(svg,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,label,{'text-anchor':'middle','font-size':10})};
- if(obliqueIds.includes(n)){
+ if(n===9){
+  const x=series[0].rows[idx][1],extent=Math.max(p.a,...series[0].rows.map(r=>Math.abs(r[1]))),g=125/extent,X=160+g*x;
+  line(svg,15,112,315,112,'#647a8a',2);for(const b of [-p.a,p.a])line(svg,160+g*b,45,160+g*b,145,'#8798a4',1,'4 4');
+  node(svg,'circle',{cx:X,cy:101,r:10,fill:'#14748d'});text(svg,160,28,'Finite-well coordinate',{'text-anchor':'middle'});text(svg,160,167,'x = '+format(x)+' m',{'text-anchor':'middle'});
+  note.textContent='Dashed lines mark the well boundaries ±a; position is scaled to include any escaping trajectory. The energy graph gives the conserved total energy.';
+ }else if(n===23){
+  const q=series[0].rows[idx][1],J=p.I+p.m*p.a*p.a,ze=p.m*G*p.a/(p.k*p.b),R=45,rr=R*Math.min(p.a,p.b)/Math.max(p.a,p.b),rA=p.a>=p.b?R:rr,rB=p.b>=p.a?R:rr,g=23/Math.max(1e-8,...series[0].rows.map(r=>Math.abs(r[1])));
+  node(svg,'circle',{cx:160,cy:52,r:R,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});node(svg,'circle',{cx:160,cy:52,r:rr,fill:'none',stroke:'#647a8a'});line(svg,160,52,160+R*Math.sin(q),52-R*Math.cos(q),'#14748d',2);
+  const X=160-rA,Y=129+g*q,xx=160+rB,yy=116-g*q*p.b/p.a;
+  line(svg,X,52,X,Y-14);block(X,Y,'m');line(svg,xx,52,xx,yy);connector(svg,'S',xx,yy,xx,185,'k');line(svg,xx-25,185,xx+25,185,'#647a8a',3);
+  note.textContent='Opposite rope winding, with illustrative amplified movement. Spring extension = '+format(ze+p.b*q)+' m; hanging rope tension = '+format(p.m*(G+p.a*p.k*p.b*p.b*q/J))+' N.';
+ }else if(obliqueIds.includes(n)){
   const x=series[0].rows[idx][1],max=Math.max(p.h,...series[0].rows.map(r=>Math.abs(r[1]))),g=85/max,X=160+g*x,Y=85,H=g*p.h;
   line(svg,15,Y+17,315,Y+17);line(svg,160,5,160,175,'#8798a4',1,'4 4');
   const top=Math.max(8,Y-H),bottom=Math.min(168,Y+H);connector(svg,'S',160,top,X,Y,'k');if(n===32)connector(svg,'S',160,bottom,X,Y,'k');block(X,Y,'m',30,26);
   note.textContent='Exact nonlinear coordinate motion; spring geometry is scaled to fit the diagram.';
  }else if(pendIds.includes(n)){
-  const q=series[0].rows[idx][1],X=160+105*Math.sin(q),Y=73+105*Math.cos(q);
-  line(svg,125,73,195,73,'#647a8a',3);line(svg,160,73,160,178,'#8798a4',1,'4 4');line(svg,160,73,X,Y,'#14748d',3);node(svg,'circle',{cx:X,cy:Y,r:10,fill:'#14748d'});text(svg,X+13,Y+4,'m');
-  note.textContent='Angular motion in radians; V02-25 uses the reduced physical-pendulum model. Rod lengths and mass distribution are illustrative.';
+  const q=series[0].rows[idx][1];
+  if(n===37){
+   const cy=92,R=73,x=160+R*Math.sin(q),y=cy+R*Math.cos(q);node(svg,'circle',{cx:160,cy,r:R,fill:'#edf5f8',stroke:'#14748d','stroke-width':2});line(svg,160,cy,160,cy+R,'#8798a4',1,'4 4');line(svg,160,cy,x,y,'#647a8a');node(svg,'circle',{cx:x,cy:y,r:8,fill:'#14748d'});text(svg,x+12,y,'m');note.textContent='Exact nonlinear bead motion on a bilateral circular guide; the checkpoint period is the linear approximation.';
+  }else if(n===25){
+   const O=[160,24],L=143,tip=[O[0]+L*Math.sin(q),O[1]+L*Math.cos(q)],a=p.a/p.l;
+   line(svg,125,O[1],195,O[1],'#647a8a',3);line(svg,...O,...tip,'#14748d',5);node(svg,'circle',{cx:O[0]+.5*(tip[0]-O[0]),cy:O[1]+.5*(tip[1]-O[1]),r:4,fill:'#a66d23'});node(svg,'circle',{cx:O[0]+a*(tip[0]-O[0]),cy:O[1]+a*(tip[1]-O[1]),r:9,fill:'#14748d'});text(svg,15,190,'M: uniform rod; m: attached mass');note.textContent='Linearized physical-pendulum motion; the attached point mass is placed using a/L, and the orange point marks the rod centre of mass.';
+  }else{
+   const cy=95,L=76,x=160+L*Math.sin(q),y=cy+L*Math.cos(q);
+   line(svg,125,cy,195,cy,'#647a8a',3);line(svg,160,cy,160,cy+L,'#8798a4',1,'4 4');line(svg,160,cy,x,y,'#14748d',3);node(svg,'circle',{cx:x,cy:y,r:10,fill:'#14748d'});text(svg,x+13,y+4,'m');note.textContent='Exact nonlinear angular motion in radians, with an illustrative rod length.';
+  }
  }else if(n===34){
   const x=series[0].rows[idx][1]*scale;poly(svg,[[70,15],[70,155],[250,155],[250,15]],'#647a8a',3);poly(svg,[[94,15],[94,131],[226,131],[226,15]],'#647a8a',3);
   poly(svg,[[82,70-x],[82,143],[238,143],[238,70+x]],'#14748d',19);line(svg,68,70-x,96,70-x,'#14748d',2);line(svg,224,70+x,252,70+x,'#14748d',2);
