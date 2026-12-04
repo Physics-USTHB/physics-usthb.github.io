@@ -27,7 +27,7 @@ function modalAt2(d,t,q0,v0){
 }
 function trace2(d,q0,v0,N=600,requestedDuration=null){
  const m=modes2(d),w=m.w[1],slow=m.w[0]>1e-8?m.w[0]:w,duration=requestedDuration||Math.min(80,Math.max(6*2*Math.PI/w,3*2*Math.PI/slow));
- const damp=d.C.some(x=>x!==0),rate=Math.abs(inv2(d.M,[d.C[0],d.C[1]])[0])+Math.abs(inv2(d.M,[d.C[1],d.C[2]])[1]);
+ const damp=d.C.some(x=>x!==0),rate=2*Math.max(...[inv2(d.M,[d.C[0],d.C[1]]),inv2(d.M,[d.C[1],d.C[2]])].flat().map(Math.abs));
  N=Math.max(N,Math.ceil(duration*w*10/Math.PI));
  const step=duration/N,sub=Math.max(1,Math.ceil(step*Math.max(w,rate)/.035));
  let s=[...q0,...v0],rows=[];
@@ -66,17 +66,34 @@ const rotModel=(M,K,C=[0,0,0])=>model2(M,K,C,['rad','rad'],['θ₁','θ₂']);
 const mixModel=(M,K,C=[0,0,0])=>model2(M,K,C,['m','rad'],['x','θ']);
 const modeEnergy=(d,u)=>.5*dot2(u,mv2(d.K,u));
 
-function release4(e,p,d,choice='default'){
- const m=modes2(d),a=d.units.map(u=>u==='C'?.002:.03);
+function reference4(e,d){
+ const m=modes2(d);
+ if(e.id==='V04-37'){const a=1/Math.sqrt(2*d.M[0]);return {...m,vectors:[[a,a],[a,-a]],dampingSelected:true}}
+ return m;
+}
+function modalEnergy4(d,m,q,v){const Mq=mv2(d.M,q),Mv=mv2(d.M,v);return m.vectors.map((u,i)=>.5*(dot2(u,Mv)**2+m.w[i]**2*dot2(u,Mq)**2))}
+function rawRelease4(e,p,d,choice='default'){
+ const m=reference4(e,d),a=d.units.map(u=>u==='C'?.002:.03);
  if(choice==='low'||choice==='high'){
   const v=m.vectors[choice==='low'?0:1],s=Math.max(...v.map((x,i)=>Math.abs(x)/a[i]));return v.map(x=>x/s);
  }
  if(choice==='second')return[0,a[1]];
+ if(choice==='rate')return[0,0];
  if(e.id==='V04-33')return[p.A,e.solve(p)[2]];
  if(e.id==='V04-34'||e.id==='V04-35')return[p.A,0];
  return[a[0],0];
 }
+function release4(e,p,d,choice='default'){
+ const q=rawRelease4(e,p,d,choice);if(e.id!=='V04-28')return q;
+ const m=modes2(d),Mq=mv2(d.M,q),bound=m.vectors.reduce((a,u)=>a+Math.abs(u[1]*dot2(u,Mq)),0),limit=.5*(p.ms+p.mu)*G/p.kt;
+ return q.map(x=>x*Math.min(1,limit/Math.max(bound,1e-30)));
+}
+function rate4(e,p,d,choice){
+ if(choice!=='rate')return [0,0];
+ const m=reference4(e,d),u=m.vectors[0],scale=.03/Math.max(...u.map(Math.abs));let v=u.map(x=>x*scale);
+ if(e.id==='V04-28'){const bound=Math.abs(v[1])/m.w[0],limit=.5*(p.ms+p.mu)*G/p.kt;v=v.map(x=>x*Math.min(1,limit/Math.max(bound,1e-30)))}return v;
+}
 function traceFor4(e,p,choice='default'){
  const d=e.build(p),s=modes2(d),q=release4(e,p,d,choice),duration=e.id==='V04-34'?2*Math.PI/(s.w[1]-s.w[0]):null;
- return trace2(d,q,[0,0],600,duration);
+ return trace2(d,q,rate4(e,p,d,choice),600,duration);
 }
