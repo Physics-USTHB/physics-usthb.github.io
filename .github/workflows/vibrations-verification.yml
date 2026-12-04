@@ -89,3 +89,21 @@ jobs:
           name: chapter4-browser-screenshots
           path: vibrations-test-artifacts/
           if-no-files-found: ignore
+
+  browser-chapter5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser test dependency
+        run: |
+          python -m pip install --user playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Run Chapter 5 browser acceptance
+        run: python tutorials/vibrations/chapter5.browser.test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chapter5-browser-screenshots
+          path: vibrations-test-artifacts/
+          if-no-files-found: ignore
