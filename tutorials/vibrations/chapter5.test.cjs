@@ -5,10 +5,10 @@ const fs=require('node:fs'),path=require('node:path');
 function runChapter5Tests(files){
  const assert=(ok,msg)=>{if(!ok)throw Error(msg)},near=(a,b,t=1e-8)=>Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b));
  const data=['chapter2-core.js','chapter4-core.js','chapter5-core.js','chapter5-a.js','chapter5-b.js'].map(k=>files[k]).join('\n');
- const {bank,phasor5,trace5,sweep5,modelAt5,realAt5,rateAt5,power5,forceAt5,zn5,zm5,za5,zs5,zd5,zx5,modes2,mv2,inv2,state2,det2,rk4,freeResponse,dot2}=new Function(data+'\nreturn {bank:[...chapter5A,...chapter5B],phasor5,trace5,sweep5,modelAt5,realAt5,rateAt5,power5,forceAt5,zn5,zm5,za5,zs5,zd5,zx5,modes2,mv2,inv2,state2,det2,rk4,freeResponse,dot2};')();
+ const {bank,phasor5,trace5,sweep5,modelAt5,realAt5,rateAt5,power5,forceAt5,zn5,zm5,za5,zs5,zd5,zx5,modes2,mv2,inv2,state2,det2,rk4,freeResponse,dot2,balance5,physicalMean5}=new Function(data+'\nreturn {bank:[...chapter5A,...chapter5B],phasor5,trace5,sweep5,modelAt5,realAt5,rateAt5,power5,forceAt5,zn5,zm5,za5,zs5,zd5,zx5,modes2,mv2,inv2,state2,det2,rk4,freeResponse,dot2,balance5,physicalMean5};')();
  const base=e=>Object.fromEntries(e.params.map(d=>[d.key,d.value])),get=n=>bank[n-1],calc=(n,p={})=>get(n).solve({...base(get(n)),...p});
  assert(bank.length===40,'bank length');
- let variants=0,residuals=0,sweeps=0,sweepSamples=0,singular=0,traces=0,states=0,maxResidual=0,maxPowerError=0,maxTraceError=0,seed=33;
+ let variants=0,residuals=0,sweeps=0,sweepSamples=0,singular=0,traces=0,states=0,maxResidual=0,maxPowerError=0,maxTraceError=0,auditChecks=0,maxPhysicalBalanceError=0,seed=33;
  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  function verifyQ(d,q,id){
   const D=d.K.map((k,i)=>[k-d.Om**2*d.M[i],d.Om*d.C[i]]);
@@ -75,6 +75,31 @@ function runChapter5Tests(files){
  ['active cancellation',()=>near(calc(38)[2],0)],
  ['relative absorber stroke',()=>calc(39)[2]>0]
  ];for(const [name,check] of checks)assert(check(),name);
+ // At the higher pole of the equal-force lossless chain, only the lower mode is driven.
+ {const e=get(6),p=base(e),d=e.build(p),w=modes2(d).w[1],q=phasor5(d,w);
+ assert(q&&near(q[0][0],q[1][0]),'compatible singular mode');
+ verifyQ({...d,Om:w},q,'compatible pole');
+ assert(near(q[0][0],-p.F/(2*p.kc)),'compatible particular solution');
+ assert(!phasor5(d),'driven singular mode remains undefined');auditChecks+=3;}
+ // Differentiate the actual energy along the ODE and verify input minus physical loss.
+ for(const e of bank){
+  const d=e.build(base(e)),tr=trace5(d),rhs=(t,a)=>{const v=a.slice(2),g=mv2(d.C,v),k=mv2(d.K,a.slice(0,2)),f=forceAt5(d,t);return [...v,...inv2(d.M,f.map((x,i)=>x-g[i]-k[i]))]};
+  for(const i of [0,Math.floor(tr.rows.length/3),Math.floor(tr.rows.length*2/3)]){
+   const row=tr.rows[i],t=row[0],s=row.slice(1,5),h=1e-6,a=rk4(rhs,s,t,-h),b=rk4(rhs,s,t,h);
+   const B=balance5(d,t,s.slice(0,2),s.slice(2)),diff=(balance5(d,t+h,b.slice(0,2),b.slice(2)).energy-balance5(d,t-h,a.slice(0,2),a.slice(2)).energy)/(2*h);
+   const err=Math.abs(diff-B.input+B.loss)/Math.max(1,Math.abs(diff),Math.abs(B.input),B.loss);
+   maxPhysicalBalanceError=Math.max(maxPhysicalBalanceError,err);assert(err<1e-5,e.id+' physical instantaneous energy balance');auditChecks++;
+  }
+  const Q=phasor5(d);
+  if(Q){let pin=0,loss=0;for(let j=0;j<128;j++){const t=2*Math.PI*j/(128*d.Om),B=balance5(d,t,realAt5(Q,d.Om,t),rateAt5(Q,d.Om,t));pin+=B.input/128;loss+=B.loss/128;}
+   assert(near(pin,loss,1e-8)&&near(loss,physicalMean5(d,Q),1e-8),e.id+' physical cycle mean');auditChecks++;}
+ }
+ // Absolute/relative common-base energy and physical power agree at the same state.
+ {const p=base(get(10)),a=get(10).build(p),b=get(35).build(p),Qa=phasor5(a),Qb=phasor5(b);
+ for(const t of [0,.2,.7,1.5]){const A=balance5(a,t,realAt5(Qa,a.Om,t),rateAt5(Qa,a.Om,t)),B=balance5(b,t,realAt5(Qb,b.Om,t),rateAt5(Qb,b.Om,t));for(const k of ['energy','input','loss'])assert(near(A[k],B[k]),'physical coordinate equivalence '+k);auditChecks++;}
+ }
+ for(const n of [21,22,24,26,27,39]){const e=get(n),p=base(e),d=e.build(p),w=Math.sqrt(d.K[2]/d.M[2]);assert(sweep5(e,p).some(s=>near(s.w,w,1e-12)),'tuning explicitly sampled');auditChecks++;}
+ {const e=get(6),p=base(e);p.t=15;assert(trace5(e.build(p)).duration>=p.t,'requested resonance time covered');auditChecks++;}
  class N{
   constructor(tag='div'){this.tagName=tag;this.children=[];this.attrs={};this.dataset={};this.events={};this.value='';this._text='';this.className='';this.style={};this.classList={toggle:(name,on)=>{const a=new Set(this.className.split(/\s+/).filter(Boolean));on?a.add(name):a.delete(name);this.className=[...a].join(' ')}}}
   set textContent(v){this._text=String(v);this.children=[]}get textContent(){return this._text+this.children.map(n=>n.textContent).join('')}
@@ -107,16 +132,16 @@ function runChapter5Tests(files){
   $('variant').fire('click');assert($('fields').querySelectorAll('input').every(n=>n.value===''),e.id+' stale answers cleared');
   $('reset').fire('click');const d=e.params[0],inp=$('param-'+d.key);inp.value=String(d.max);inp.fire('input');
   $('sweep').value=String(e.params.length-1);$('quantity').value=String(e.checks.length-1);$('sweep').fire('change');walk($('graph'));
-  for(const mode of ['amp1','amp2','phase1','phase2','power']){$('frequencyPlot').value=mode;$('frequencyPlot').fire('change');walk($('frequencyGraph'))}frequencyWorkflows++;
+  for(const mode of ['amp1','amp2','phase1','phase2','power','physical',...([21,22,23,24,26,27,39].includes(Number(e.id.slice(-2)))?['ratio']:[])]){$('frequencyPlot').value=mode;$('frequencyPlot').fire('change');walk($('frequencyGraph'))}frequencyWorkflows++;
   for(const choice of ['steady','rest']){$('initialMode').value=choice;$('initialMode').fire('change');walk($('motionGraph'));walk($('stateGraph'));walk($('physicalMotion'));if(e.id==='V05-06')assert($('initialMode').value==='rest','singular harmonic start rejected')}
-  for(const mode of ['q1','q2','v1','v2','phase1','phase2','energy']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'))}
+  for(const mode of ['q1','q2','v1','v2','phase1','phase2','energy','physicalEnergy','balance','compare']){$('motionPlot').value=mode;$('motionPlot').fire('change');walk($('motionGraph'))}
   $('motionTime').value='300';$('motionTime').fire('input');assert($('motionReadout').children.length===3,e.id+' scrub readout');
   $('motionPlay').fire('click');assert(callbacks.size===1,e.id+' playback starts');const [id,cb]=[...callbacks][0];callbacks.delete(id);cb(2000);walk($('motionGraph'));walk($('stateGraph'));walk($('physicalMotion'));$('motionPlay').fire('click');assert(callbacks.size===0,e.id+' playback pauses');$('motionReset').fire('click');assert($('motionTime').value==='0',e.id+' rewind');playback++;
   if(!$('physicalMotion').hidden)animated++;workflows++;
  }
  assert(ui.completed.size===40,'chapter completion aggregate');$('clearProgress').fire('click');assert(ui.completed.size===0&&store.size===4,'clear progress preserves Chapters 1–4');
  assert([...files['chapter5.js'].matchAll(/\$\('([^']+)'\)/g)].every(m=>roots[m[1]]),'literal DOM references');
- return {exercises:bank.length,variants,residuals,sweeps,sweepSamples,singular,traces,states,transientComparisons:120,physicsBenchmarks:checks.length,workflows,playback,animated,frequencyWorkflows,maxResidual,maxPowerError,maxTraceError};
+ return {exercises:bank.length,variants,residuals,sweeps,sweepSamples,singular,traces,states,transientComparisons:120,physicsBenchmarks:checks.length,workflows,playback,animated,frequencyWorkflows,auditChecks,maxPhysicalBalanceError,maxResidual,maxPowerError,maxTraceError};
 }
 
 const files=Object.fromEntries(["chapter2-core.js","chapter4-core.js","chapter5-core.js","chapter5-a.js","chapter5-b.js","chapter5.js","chapter5.html"].map(n=>[n,fs.readFileSync(path.join(__dirname,n),'utf8')]));console.log(JSON.stringify(runChapter5Tests(files),null,2));
