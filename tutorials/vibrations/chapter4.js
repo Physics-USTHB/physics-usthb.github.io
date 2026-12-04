@@ -57,12 +57,12 @@ function axes(svg,xb,yb,xlabel,ylabel,{width=320,height=235}={}){
 
 
 function drawDiagram(){
- const svg=$('diagram');$('potentialGraph').hidden=true;svg.setAttribute('viewBox','0 0 320 235');svg.replaceChildren();node(svg,'title',{id:'diagramTitle'},ex.title);node(svg,'desc',{id:'diagramDesc'},'Configuration for '+ex.title);
+ const svg=$('diagram');$('potentialGraph').setAttribute('hidden','');svg.setAttribute('viewBox','0 0 320 235');svg.replaceChildren();node(svg,'title',{id:'diagramTitle'},ex.title);node(svg,'desc',{id:'diagramDesc'},'Configuration for '+ex.title);
  schematic(svg,ex.diagram);$('diagramNote').textContent='Original illustrative schematic. The statement defines the coordinate signs, constraints and physical parameters.';
 }
 function matString(a){return '['+format(a[0])+', '+format(a[1])+'; '+format(a[1])+', '+format(a[2])+']'}
 function updateModes(){
- const d=ex.build(p),m=modes2(d),svg=$('modeGraph');svg.replaceChildren();node(svg,'title',{},'Reference undamped modes');
+ const d=ex.build(p),m=reference4(ex,d),svg=$('modeGraph');svg.replaceChildren();node(svg,'title',{},'Reference undamped modes');
  const boxes=[['M — inertia coefficients',matString(d.M)],['K — restoring coefficients',matString(d.K)],['C — damping coefficients',matString(d.C)],['Coordinate units',d.names.map((n,i)=>n+' ('+d.units[i]+')').join(', ')]].map(([a,b])=>{const box=element('div',undefined,'result');box.append(element('small',a),element('strong',b));return box});
  $('matrixReadout').replaceChildren(...boxes);
  for(let j=0;j<2;j++){
@@ -70,7 +70,7 @@ function updateModes(){
   text(svg,12,y,'Mode '+(j+1)+' · ω = '+format(m.w[j])+' rad/s',{'font-weight':700,'font-size':12});
   for(let i=0;i<2;i++){const val=u[i]/max,Y=y+25+30*i;line(svg,57,Y,273,Y,'#dce5ee',1);line(svg,center,Y-9,center,Y+9,'#647a8a',1);line(svg,center,Y,center+val*103,Y,palette[i],7);node(svg,'circle',{cx:center+val*103,cy:Y,r:4,fill:palette[i]});text(svg,10,Y+4,d.names[i],{'font-size':11});text(svg,281,Y+4,format(val),{'font-size':9})}
  }
- $('modeNote').textContent=(m.repeated?'Repeated reference frequency: the displayed orthonormal basis is one of many. ':m.w[0]<1e-8?'The first mode is rigid or neutral motion (zero frequency). ': 'Distinct reference modes are orthogonal with respect to M. ')+(d.C.some(x=>x!==0)?'Damping can mix the undamped modes, so a release along a reference mode need not remain in it.':'With no damping, a release along either normal mode stays in that mode.');
+ $('modeNote').textContent=(m.dampingSelected?'Equal undamped frequencies: sum and difference vectors are chosen to diagonalize the coupling damper. Mode 1 is in phase; mode 2 is the damped difference. ':m.repeated?'Repeated reference frequency: the displayed mass-orthonormal basis is one of many. ':m.w[0]<1e-8?'The first mode is rigid or neutral motion (zero frequency). ': 'Distinct reference modes are orthogonal with respect to M. ')+(d.C.some(x=>x!==0)?'Damping can mix the undamped modes, so a release along a reference mode need not remain in it.':'With no damping, a release along either normal mode stays in that mode.');
 }
 let trace=null,animation=null,playStart=0,playIndex=0,motionAxis=null,motionCursor=null;
 function stopMotion(){
@@ -81,7 +81,7 @@ function updateMotion(){
  stopMotion();$('motionTime').value='0';$('motionPanel').hidden=false;
  trace=traceFor4(ex,p,$('initialMode').value||'default');
  $('motionTime').max=String(trace.rows.length-1);
- $('motionNote').textContent=(trace.damp?'Full coupled RK4 response with physical damping; not independent damped modes.':'Exact modal superposition, including the zero-frequency limit when present.')+' Initial velocities are zero; the default release follows the exercise when specified, otherwise it is illustrative. A mode release uses a small numerical coordinate scale.';
+ $('motionNote').textContent=(trace.damp?'Full coupled RK4 response with physical damping; not independent damped modes.':'Exact modal superposition, including the zero-frequency limit when present.')+' The default release follows the exercise when specified; otherwise it is illustrative. Select initial modal velocity to observe motion from zero displacement, including drift in a zero-frequency mode. '+(ex.id==='V04-28'?'Release amplitude is limited to maintain tire contact. ':'')+' Projected modal energies sum to total energy, but with nonproportional damping they need not decrease individually.';
  $('motionLegend').replaceChildren();drawMotion();
 }
 function drawMotion(){
@@ -89,19 +89,22 @@ function drawMotion(){
  const svg=$('motionGraph'),mode=$('motionPlot').value||'q1',d=trace.model,rows=trace.rows,phase=mode.startsWith('phase'),i=mode.endsWith('2')?1:0,u=d.units[i],rate=u==='C'?'A':u+'/s';
  let sets,xlabel,ylabel;
  if(mode==='energy'){sets=[5,6,7].map(j=>rows.map(r=>[r[0],r[j]]));xlabel='Time (s)';ylabel='Energy (J)'}
+ else if(mode==='modal'){const m=reference4(ex,d),E=rows.map(r=>modalEnergy4(d,m,r.slice(1,3),r.slice(3,5)));sets=[0,1].map(i=>rows.map((r,j)=>[r[0],E[j][i]]));xlabel='Time (s)';ylabel='Reference modal energy (J)'}
+ else if(mode==='loss'){sets=[rows.map(r=>[r[0],Math.max(0,dot2(r.slice(3,5),mv2(d.C,r.slice(3,5))))])];xlabel='Time (s)';ylabel='Dissipated power (W)'}
+ else if(mode==='compare'){const same=d.units[0]===d.units[1],scale=[0,1].map(i=>same?1:Math.max(1e-12,...rows.map(r=>Math.abs(r[1+i]))));sets=[0,1].map(i=>rows.map(r=>[r[0],r[1+i]/scale[i]]));xlabel='Time (s)';ylabel=same?'Coordinates ('+d.units[0]+')':'Coordinates / separate peak magnitudes'}
  else if(phase){sets=[rows.map(r=>[r[1+i],r[3+i]])];xlabel=d.names[i]+' ('+u+')';ylabel='Rate ('+rate+')'}
  else {const j=mode.startsWith('v')?3+i:1+i;sets=[rows.map(r=>[r[0],r[j]])];xlabel='Time (s)';ylabel=mode.startsWith('v')?'Rate of '+d.names[i]+' ('+rate+')':d.names[i]+' ('+u+')'}
  const points=sets.flat(),xb=phase?bounds(points.map(a=>a[0])):[0,trace.duration],yb=bounds(points.map(a=>a[1]));
  svg.replaceChildren();node(svg,'title',{},ylabel+' versus '+xlabel);
  const {sx,sy}=axes(svg,xb,yb,xlabel,ylabel,{width:330,height:235});motionAxis={sx,sy,mode,sets};
  sets.forEach((set,j)=>poly(svg,set.map(([x,y])=>[sx(x),sy(y)]),palette[j],2));
- $('motionLegend').replaceChildren(...(mode==='energy'?['Kinetic','Potential','Total']: [ylabel]).map((s,j)=>{const tag=element('span',s);tag.style.color=palette[j];return tag}));
+ $('motionLegend').replaceChildren(...(mode==='energy'?['Kinetic','Potential','Total']:mode==='modal'?['Reference mode 1','Reference mode 2']:mode==='compare'?d.names:[ylabel]).map((s,j)=>{const tag=element('span',s);tag.style.color=palette[j];return tag}));
  motionCursor=node(svg,'g');drawMotionCursor();
 }
 function drawPhysical(row){
  const svg=$('physicalMotion'),note=$('physicalMotionNote'),n=Number(ex.id.slice(-2)),d=trace.model;
  const chainIds=[1,6,7,8,9,18,19,31,32,33,34,35,36,37,38,39,40],pendIds=[10,11,22],rotIds=[15,16,17],heaveIds=[5,27,29];
- const known=chainIds.includes(n)||pendIds.includes(n)||rotIds.includes(n)||heaveIds.includes(n)||[12,13,14,28].includes(n);
+ const known=chainIds.includes(n)||pendIds.includes(n)||rotIds.includes(n)||heaveIds.includes(n)||[2,3,4,12,13,14,20,21,23,26,28,30].includes(n);
  if(known)svg.removeAttribute('hidden');else svg.setAttribute('hidden','');note.hidden=!known;svg.replaceChildren();if(!known)return;
  node(svg,'title',{},'Instantaneous mechanical configuration');
  const q1=row[1],q2=row[2],max=Math.max(.001,...trace.rows.map(r=>Math.max(Math.abs(r[1]),Math.abs(r[2])))),gain=23/max;
@@ -114,26 +117,46 @@ function drawPhysical(row){
   const x=98+gain*q1,y=232+gain*q2,cy=98,rolling=n===18||n===19;
   ground(124);if(n!==8){line(svg,14,58,14,124,'#647a8a',3);connector(svg,'S',14,cy,x-23,cy,'k₁')}
   if(![7,8].includes(n)){line(svg,316,58,316,124,'#647a8a',3);connector(svg,'S',y+23,cy,316,cy,'k₂')}
-  if(n===18||n===19){for(const [j,X] of [x,y].entries()){if(j===1&&n===19){block(X,cy,'m₂',46,50);continue}node(svg,'circle',{cx:X,cy:cy,r:26,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,cy,X+26*Math.sin(-row[j+1]*gain/26),cy-26*Math.cos(-row[j+1]*gain/26),'#14748d',2);pivot(X,cy)}}
+  if(n===18||n===19){for(const [j,X] of [x,y].entries()){if(j===1&&n===19){block(X,cy,'m₂',46,50);continue}node(svg,'circle',{cx:X,cy:cy,r:26,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,cy,X+26*Math.sin(row[j+1]*gain/26),cy-26*Math.cos(row[j+1]*gain/26),'#14748d',2);pivot(X,cy)}}
   else {block(x,cy,'m₁');block(y,cy,'m₂')}
   if(n!==9&&n!==37)connector(svg,'S',x+23,cy,y-23,cy,'k_c');
-  if(n===37)connector(svg,'H',x+23,cy,y-23,cy,'c_c');
-  if(n===39||n===36)connector(svg,'H',x+23,cy+15,y-23,cy+15,'c_c');
-  if(n===38||n===36){connector(svg,'H',14,cy+15,x-23,cy+15,'');connector(svg,'H',y+23,cy+15,316,cy+15,'')}
+  if(n===37&&p.cc>0)connector(svg,'H',x+23,cy,y-23,cy,'c_c');
+  if(n===39&&p.cc>0||n===36&&p.beta>0)connector(svg,'H',x+23,cy+15,y-23,cy+15,'c_c');
+  if(n===38||n===36){if(d.C[0]+d.C[1]>0)connector(svg,'H',14,cy+15,x-23,cy+15,'');if(d.C[2]+d.C[1]>0)connector(svg,'H',y+23,cy+15,316,cy+15,'')}
   note.textContent=rolling?'Illustrative centre motion and rolling rotation, amplified to fit. The circle radius is a drawing scale, not a specified physical radius.':'Animated horizontal configuration, with a common amplified displacement scale. Restoring and damping elements are schematic.';
  }else if(pendIds.includes(n)||n===12||n===13||n===14){
   const both=pendIds.includes(n),cart=n===13||n===14,originX=cart?150+gain*q1:both?90:130,originY=cart?54:18;
   if(cart){ground(62);block(originX,34,'M',68,34);if(n===13)connector(svg,'S',12,34,originX-34,34,'k');pivot(originX,originY);const [X,Y]=rod(originX,originY,95,q2);ball(X,Y,'m')}
-  else if(n===12){pivot(originX,originY);const a=rod(originX,originY,68,q1);ball(...a,'m₁');const b=rod(...a,68,q2);ball(...b,'m₂')}
-  else {const X2=n===22?originX:240;line(svg,36,originY,292,originY,'#647a8a',3);pivot(originX,originY);pivot(X2,originY);const a=rod(originX,originY,116,q1),b=rod(X2,originY,116,q2);if(n===22){pivot((originX+a[0])/2,(originY+a[1])/2);pivot((X2+b[0])/2,(originY+b[1])/2);text(svg,a[0]+7,a[1],'rod 1');text(svg,b[0]-38,b[1]+15,'rod 2')}else{ball(...a,'1');ball(...b,'2')}if(n!==22){const f=n===10?1:p.f1,g=n===10?1:p.f2;connector(svg,'S',originX+(a[0]-originX)*f,originY+(a[1]-originY)*f,X2+(b[0]-X2)*g,originY+(b[1]-originY)*g,'k_c')}}
+  else if(n===12){pivot(originX,originY);const scale=135/(p.l1+p.l2),a=rod(originX,originY,scale*p.l1,q1);ball(...a,'m₁');const b=rod(...a,scale*p.l2,q2);ball(...b,'m₂')}
+  else {const X2=n===22?originX:240;line(svg,36,originY,292,originY,'#647a8a',3);pivot(originX,originY);pivot(X2,originY);const lA=p.l1||p.l,lB=p.l2||p.l,scale=116/Math.max(lA,lB),a=rod(originX,originY,scale*lA,q1),b=rod(X2,originY,scale*lB,q2);if(n===22){pivot((originX+a[0])/2,(originY+a[1])/2);pivot((X2+b[0])/2,(originY+b[1])/2);text(svg,a[0]+7,a[1],'rod 1');text(svg,b[0]-38,b[1]+15,'rod 2')}else{ball(...a,'1');ball(...b,'2')}if(n!==22){const f=n===10?1:p.f1,g=n===10?1:p.f2;connector(svg,'S',originX+(a[0]-originX)*f,originY+(a[1]-originY)*f,X2+(b[0]-X2)*g,originY+(b[1]-originY)*g,'k_c')}}
   note.textContent='Small-angle physical configuration. Rod angles use the calculated radians; cart translation is amplified. Rod lengths and attachment geometry are schematic.';
  }else if(rotIds.includes(n)&&n!==25){
-  for(const [i,X] of [93,237].entries()){node(svg,'circle',{cx:X,cy:92,r:44,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,92,X+40*Math.sin(row[i+1]),92-40*Math.cos(row[i+1]),palette[i],3);pivot(X,92);text(svg,X-12,150,'θ'+(i+1))}
+  for(const [i,X] of [93,237].entries()){node(svg,'circle',{cx:X,cy:92,r:44,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,92,X-40*Math.sin(row[i+1]),92-40*Math.cos(row[i+1]),palette[i],3);pivot(X,92);text(svg,X-12,150,'θ'+(i+1))}
   line(svg,137,92,193,92,'#647a8a',3);note.textContent='Rotor-angle animation. Both angles are measured with the model’s specified sign convention; spring and gear details remain in the static schematic.';
  }else if(heaveIds.includes(n)){
-  const z=n===29?(q1+q2)/2:q1,theta=n===29?(q2-q1)/p.l:q2,cy=64+gain*z,dy=Math.max(-35,Math.min(35,theta*75));
-  const A=[66,cy-dy],B=[264,cy+dy];poly(svg,[[A[0],A[1]-14],[B[0],B[1]-14],[B[0],B[1]+14],[A[0],A[1]+14],[A[0],A[1]-14]],'#14748d',3);
+  const z=n===29?(q1+q2)/2:q1,theta=n===29?(q2-q1)/p.l:q2,cy=64+gain*z,a=n===29?p.l/2:p.a,b=n===29?p.l/2:(p.b||p.a),scale=90/Math.max(a,b),tilt=Math.max(-.3,Math.min(.3,theta));
+  const A=[165-scale*a,cy-scale*a*tilt],B=[165+scale*b,cy+scale*b*tilt];poly(svg,[[A[0],A[1]-14],[B[0],B[1]-14],[B[0],B[1]+14],[A[0],A[1]+14],[A[0],A[1]-14]],'#14748d',3);
   connector(svg,'S',A[0]+18,A[1]+14,A[0]+18,153,'k₁');connector(svg,'S',B[0]-18,B[1]+14,B[0]-18,153,'k₂');ground(153);pivot(165,cy);note.textContent='Illustrative heave and pitch animation; translation is amplified and pitch is shown with bounded visual tilt.';
+ }else if(n===2){
+  const X=70+gain*q1,Y=98,O=[244,18],P=rod(...O,128,q2),A=[(O[0]+P[0])/2,(O[1]+P[1])/2];ground(118);block(X,Y,'m₁');connector(svg,'S',12,Y,X-22,Y,'k₁');connector(svg,'S',X+22,Y,A[0],A[1],'k_c');pivot(...O);ball(...P,'m₂');note.textContent='The spring acts through the rod midpoint. Block travel is amplified; the angular position is calculated in radians.';
+ }else if(n===3){
+  const O=[155,48],s=85/Math.max(p.a,p.b),A=[O[0]-s*p.a*Math.cos(q2),O[1]-s*p.a*Math.sin(q2)],B=[O[0]+s*p.b*Math.cos(q2),O[1]+s*p.b*Math.sin(q2)],Y=118+gain*q1;
+  line(svg,...A,...B,'#14748d',4);pivot(...O);ball(...A,'M₁');ball(...B,'M₂');block(240,Y,'m');connector(svg,'S',B[0],B[1],240,Y-18,'k');connector(svg,'S',240,Y+18,240,172,'k₁');ground(172);note.textContent='Right-end motion follows the calculated angle; spring and slider positions are schematic. The linearized model uses bθ.';
+ }else if(n===4){
+  const O=[165,43],R=35,X1=O[0]-R,X2=O[0]+R,Y1=119+gain*q1,Y2=119-gain*q1,rope=12*q2/Math.max(.03,...trace.rows.map(r=>Math.abs(r[2])));
+  node(svg,'circle',{cx:O[0],cy:O[1],r:R,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,...O,O[0]+R*Math.sin(q2),O[1]-R*Math.cos(q2),'#14748d',2);pivot(...O);
+  line(svg,X1,O[1],X1,86+rope);line(svg,X2,O[1],X2,86-rope);connector(svg,'S',X1,86+rope,X1,Y1-16,'k₁');connector(svg,'S',X2,86-rope,X2,Y2-16,'k₂');block(X1,Y1,'m₁',40,30);block(X2,Y2,'m₂',40,30);note.textContent='The ideal linkage imposes x₂=−x₁; both rope ends shift oppositely. Drawing scales are illustrative; sufficient preload is assumed.';
+ }else if(n===20){
+  const X=92+gain*q1,O=[248,94],R=38,P=[O[0]+R*Math.sin(q2),O[1]-R*Math.cos(q2)];ground(132);block(X,112,'m');connector(svg,'S',12,112,X-22,112,'k');node(svg,'circle',{cx:O[0],cy:O[1],r:R,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,...O,...P,'#14748d',2);pivot(...O);connector(svg,'S',X+22,112,O[0]-R,112,'k_c');note.textContent='Independent block and rotor coordinates. The compliant rack extension is x−Rθ; the drawn spring and radii are illustrative.';
+ }else if(n===21){
+  const le=p.l0+p.m*G/p.k,O=[165,18],L=126*(le+q1)/Math.max(le+.03,le+Math.abs(q1)),P=[O[0]+L*Math.sin(q2),O[1]+L*Math.cos(q2)];line(svg,100,18,230,18,'#647a8a',3);pivot(...O);connector(svg,'S',...O,...P,'k');ball(...P,'m');note.textContent='Radial and angular motion from the quadratic elastic-pendulum model. No finite-amplitude internal resonance is represented.';
+ }else if(n===23){
+  const Y=78-gain*q1,Y2=78+gain*q1,yp=97-gain*q2;
+  poly(svg,[[30,25],[30,146],[130,146],[130,25]],'#647a8a',3);poly(svg,[[50,25],[50,126],[110,126],[110,25]],'#647a8a',3);poly(svg,[[40,Y2],[40,136],[120,136],[120,Y]],'#14748d',8);line(svg,111,Y,129,Y,'#a66d23',3);line(svg,120,Y,220,Y);connector(svg,'S',220,Y,220,yp+18,'k_c');block(220,yp,'m',50,30);connector(svg,'S',220,yp-15,220,12,'k');line(svg,185,12,255,12,'#647a8a',3);note.textContent='Equal and opposite liquid surface shifts; the membrane transmits force through an ideal linkage. Piston coordinate y is positive upward in this illustration.';
+ }else if(n===26){
+  const X=65+gain*q1,Y=128,xx=X+108+gain*q2;node(svg,'rect',{x:X,y:55,width:180,height:80,fill:'#edf5f8',stroke:'#647a8a','stroke-width':2});text(svg,X+90,125,'Platform M',{'text-anchor':'middle'});block(xx,85,'m');connector(svg,'S',X+8,85,xx-22,85,'k_c');connector(svg,'S',10,Y,X,Y,'k₁');ground(145);note.textContent='Absolute platform motion x and relative motion u; the internal block moves by x+u relative to ground.';
+ }else if(n===30){
+  const a=rad(p.beta),B=[85,42+gain*q2],A=[85+125*Math.cos(a)+gain*q1,42+125*Math.sin(a)];line(svg,12,A[1],318,A[1],'#647a8a');line(svg,85,8,85,173,'#647a8a');block(...A,'1',32,26);block(...B,'2',32,26);connector(svg,'S',...A,...B,'k_c');note.textContent='Two perpendicular guide directions; linear extension x₁ cosβ−x₂ sinβ. Ground springs are shown in the static schematic; this view emphasizes coupling geometry.';
  }else if(n===28){const y1=36+gain*q1,y2=103+gain*q2;block(165,y1,'m_s',105,26);block(165,y2,'m_u',65,24);connector(svg,'S',165,y1+13,165,y2-12,'k_s');connector(svg,'S',165,y2+12,165,160,'k_t');ground(160);note.textContent='Illustrative quarter-car motion with a common amplified vertical displacement scale.'}
 }
 function drawState(row){drawPhysical(row);
