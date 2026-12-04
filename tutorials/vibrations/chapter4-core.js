@@ -13,7 +13,7 @@ function modes2(d){
  if(!(u>0&&w>0))throw Error('Mass matrix not positive definite');
  const A=k/(u*u),B=(l/u-v*A)/w,D=(n-2*v*l/u+v*v*A)/(w*w);
  const h=Math.hypot(A-D,2*B),hi=(A+D+h)/2;
- const lo=hi>0?Math.max(0,det2(d.K)/det2(d.M)/hi):0;
+ const lo=hi>0?Math.min(hi,Math.max(0,det2(d.K)/det2(d.M)/hi)):0;
  const angle=.5*Math.atan2(2*B,A-D);
  const toQ=y=>{const q2=y[1]/w,q1=(y[0]-v*q2)/u;const q=[q1,q2];const j=Math.abs(q[0])>=Math.abs(q[1])?0:1;return q[j]<0?q.map(x=>-x):q};
  return {w:[Math.sqrt(lo),Math.sqrt(Math.max(0,hi))],vectors:[toQ([-Math.sin(angle),Math.cos(angle)]),toQ([Math.cos(angle),Math.sin(angle)])],repeated:h<=1e-10*Math.max(1,hi)};
