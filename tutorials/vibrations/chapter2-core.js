@@ -52,6 +52,7 @@ const diagrams={
 function nonlinear2(m,k,x,force,U,unit='m',label='Displacement'){return {kind:'nonlinear',m,k,c:0,x,v:0,force,U,unit,label}}
 function obliqueMotion2(p,n,x){return nonlinear2(p.m,n*p.k,x,u=>-n*p.k*u*(1-p.lambda*p.h/Math.hypot(p.h,u)),u=>.5*n*p.k*(Math.hypot(p.h,u)-p.lambda*p.h)**2)}
 function modelEnergy(d,x,v){
+ if(d.kind==='well')return .5*d.m*v*v+.5*d.k*Math.min(x*x,d.a*d.a);
  if(d.kind==='nonlinear')return .5*d.m*v*v+d.U(x);
  if(d.kind==='pendulum')return .5*d.m*d.l**2*v*v+d.m*G*d.l*(1-Math.cos(x));
  if(d.kind==='iso')return .5*d.m*(v*v+d.w*d.w*(x*x+d.a**4/(x*x)));
@@ -60,6 +61,7 @@ function modelEnergy(d,x,v){
 }
 function durationFor(d){return Math.max(d.minDuration||0,baseDuration2(d))}
 function baseDuration2(d){
+ if(d.kind==='well')return 2*2*Math.PI*Math.sqrt(d.m/d.k);
  if(d.kind==='nonlinear')return 6*2*Math.PI*Math.sqrt(d.m/d.k);
  if(d.kind==='pendulum')return 3*d.period;
  if(d.kind==='iso')return 4*Math.PI/d.w;
@@ -76,6 +78,15 @@ function dryAt(d,t){
  const eq=Math.sign(x)*shift;
  return[eq+(x-eq)*Math.cos(w*rem),-(x-eq)*w*Math.sin(w*rem)];
 }
+// At the nonsmooth threshold, select the continuation that remains at the boundary.
+function wellAt(d,t){
+ const w=Math.sqrt(d.k/d.m),vc=w*d.a,ratio=d.v/vc;
+ if(ratio<1-1e-12)return [d.v*Math.sin(w*t)/w,d.v*Math.cos(w*t)];
+ const cross=Math.asin(Math.min(1,1/ratio))/w;
+ if(t<cross)return [d.v*Math.sin(w*t)/w,d.v*Math.cos(w*t)];
+ const speed=ratio<=1+1e-12?0:Math.sqrt(Math.max(0,(d.v-vc)*(d.v+vc)));
+ return [d.a+speed*(t-cross),speed];
+}
 function buildTrace(d,duration=durationFor(d),N=600){
  const models=d.kind==='comparison'?d.models:[d], dt=duration/N;
  return {duration,unit:d.unit,label:d.label,series:models.map((a,j)=>{
@@ -84,6 +95,7 @@ function buildTrace(d,duration=durationFor(d),N=600){
   for(let i=0;i<=N;i++){
    const t=i*dt;
    if(f&&i>0){const sub=a.kind==='nonlinear'?24:8;for(let k=0;k<sub;k++)state=rk4(f,state,(i-1)*dt+k*dt/sub,dt/sub)}
+   else if(a.kind==='well')state=wellAt(a,t);
    else if(a.kind==='dry')state=dryAt(a,t);
    else if(a.kind==='iso'){const b=a.x,M=(b*b+a.a**4/(b*b))/2,H=b*b-M,x=Math.sqrt(M+H*Math.cos(2*a.w*t));state=[x,-a.w*H*Math.sin(2*a.w*t)/x]}
    else if(!f)state=freeResponse(a.m,a.k,a.c,a.x,a.v,t);
