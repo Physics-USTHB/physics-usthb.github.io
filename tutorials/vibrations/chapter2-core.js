@@ -49,13 +49,18 @@ const diagrams={
 
 // Time traces: exact analytical linear, exact dry-friction segments and isochronous motion,
 // or fixed-step RK4 for the explicitly labelled nonlinear examples.
+function nonlinear2(m,k,x,force,U,unit='m',label='Displacement'){return {kind:'nonlinear',m,k,c:0,x,v:0,force,U,unit,label}}
+function obliqueMotion2(p,n,x){return nonlinear2(p.m,n*p.k,x,u=>-n*p.k*u*(1-p.lambda*p.h/Math.hypot(p.h,u)),u=>.5*n*p.k*(Math.hypot(p.h,u)-p.lambda*p.h)**2)}
 function modelEnergy(d,x,v){
+ if(d.kind==='nonlinear')return .5*d.m*v*v+d.U(x);
  if(d.kind==='pendulum')return .5*d.m*d.l**2*v*v+d.m*G*d.l*(1-Math.cos(x));
  if(d.kind==='iso')return .5*d.m*(v*v+d.w*d.w*(x*x+d.a**4/(x*x)));
  if(d.kind==='duffing')return .5*d.m*v*v+.5*d.k*x*x+.25*d.beta*x**4;
  return .5*d.m*v*v+.5*d.k*x*x;
 }
-function durationFor(d){
+function durationFor(d){return Math.max(d.minDuration||0,baseDuration2(d))}
+function baseDuration2(d){
+ if(d.kind==='nonlinear')return 6*2*Math.PI*Math.sqrt(d.m/d.k);
  if(d.kind==='pendulum')return 3*d.period;
  if(d.kind==='iso')return 4*Math.PI/d.w;
  if(d.kind==='comparison')return Math.max(...d.models.map(durationFor));
@@ -75,10 +80,10 @@ function buildTrace(d,duration=durationFor(d),N=600){
  const models=d.kind==='comparison'?d.models:[d], dt=duration/N;
  return {duration,unit:d.unit,label:d.label,series:models.map((a,j)=>{
   const rows=[];let state=[a.x,a.v];
-  const f=a.kind==='pendulum'?(_,s)=>[s[1],-G/a.l*Math.sin(s[0])]:a.kind==='quadratic'?(_,s)=>[s[1],(-a.k*s[0]-a.b*Math.abs(s[1])*s[1])/a.m]:a.kind==='duffing'?(_,s)=>[s[1],(-a.k*s[0]-a.beta*s[0]**3)/a.m]:null;
+  const f=a.kind==='nonlinear'?(_,s)=>[s[1],a.force(s[0])/a.m]:a.kind==='pendulum'?(_,s)=>[s[1],-G/a.l*Math.sin(s[0])]:a.kind==='quadratic'?(_,s)=>[s[1],(-a.k*s[0]-a.b*Math.abs(s[1])*s[1])/a.m]:a.kind==='duffing'?(_,s)=>[s[1],(-a.k*s[0]-a.beta*s[0]**3)/a.m]:null;
   for(let i=0;i<=N;i++){
    const t=i*dt;
-   if(f&&i>0){for(let k=0;k<8;k++)state=rk4(f,state,(i-1)*dt+k*dt/8,dt/8)}
+   if(f&&i>0){const sub=a.kind==='nonlinear'?24:8;for(let k=0;k<sub;k++)state=rk4(f,state,(i-1)*dt+k*dt/sub,dt/sub)}
    else if(a.kind==='dry')state=dryAt(a,t);
    else if(a.kind==='iso'){const b=a.x,M=(b*b+a.a**4/(b*b))/2,H=b*b-M,x=Math.sqrt(M+H*Math.cos(2*a.w*t));state=[x,-a.w*H*Math.sin(2*a.w*t)/x]}
    else if(!f)state=freeResponse(a.m,a.k,a.c,a.x,a.v,t);
