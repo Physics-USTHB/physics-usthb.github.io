@@ -80,7 +80,8 @@ function runChapter5Tests(files){
   set textContent(v){this._text=String(v);this.children=[]}get textContent(){return this._text+this.children.map(n=>n.textContent).join('')}
   append(...nodes){this.children.push(...nodes)}
   replaceChildren(...nodes){this._text='';this.children=nodes;if(this.tagName==='select')this.value=nodes[0]?.value||''}
-  setAttribute(k,v){this.attrs[k]=String(v);if(k==='id')this.id=String(v)}
+  setAttribute(k,v){this.attrs[k]=String(v);if(k==='id')this.id=String(v);if(k==='hidden')this.hidden=true}
+  removeAttribute(k){delete this.attrs[k];if(k==='hidden')this.hidden=false}
   addEventListener(k,f){(this.events[k]??=[]).push(f)}
   fire(k,extra={}){for(const f of this.events[k]||[])f({preventDefault(){},currentTarget:this,target:this,...extra})}
   querySelectorAll(tag){return this.children.flatMap(n=>[...(n.tagName===tag?[n]:[]),...n.querySelectorAll(tag)])}
