@@ -73,7 +73,7 @@ const chapter1A = [
         "kg·m²/s"
       ]
     ],
-    "solve": "p=>{const s=Math.sin(p.deg*Math.PI/180);return [2,.5*p.m*p.R**2*(p.u**2+s*s*p.w**2),p.m*p.R**2*s*s*p.w]}",
+    "solve": p=>{const s=Math.sin(p.deg*Math.PI/180);return [2,.5*p.m*p.R**2*(p.u**2+s*s*p.w**2),p.m*p.R**2*s*s*p.w]},
     "diagram": "C 160 112 82|E 160 112 82 27|E 160 112 31 82|L 160 112 160 18|L 160 112 225 63|D 225 63|T 232 57 m|T 169 25 z|T 190 88 R|T 173 62 θ|T 222 138 φ",
     "solution": [
       "Constraint x²+y²+z²=R² leaves two independent coordinates. x=R sinθ cosφ, y=R sinθ sinφ, z=R cosθ.",
@@ -143,7 +143,7 @@ const chapter1A = [
         "J"
       ]
     ],
-    "solve": "p=>[6,3,1,.2*p.m*p.R**2*p.w**2]",
+    "solve": p=>[6,3,1,.2*p.m*p.R**2*p.w**2],
     "diagram": "B 30 65 70 65 Free|L 35 53 95 53|T 32 44 translation|B 127 65 70 65 O|D 132 126|B 224 65 70 65|D 234 125|D 284 125|L 234 125 284 125|T 128 151 one fixed|T 223 151 two fixed|T 34 174 3D orientation",
     "solution": [
       "The free pose is specified by a position vector and three orientation parameters: 6 DOF.",
@@ -225,7 +225,7 @@ const chapter1A = [
         "J"
       ]
     ],
-    "solve": "p=>{const mu=p.m1*p.m2/(p.m1+p.m2);return[5,mu,.5*(p.m1+p.m2)*p.V**2+.5*mu*p.L**2*p.w**2]}",
+    "solve": p=>{const mu=p.m1*p.m2/(p.m1+p.m2);return[5,mu,.5*(p.m1+p.m2)*p.V**2+.5*mu*p.L**2*p.w**2]},
     "diagram": "L 55 145 265 65|C 55 145 15|C 265 65 15|D 160 105|T 42 174 m₁|T 252 43 m₂|T 164 99 G|T 121 78 L|A 160 105 203 105|T 185 96 V",
     "solution": [
       "Six Cartesian coordinates minus the regular constraint |r₂−r₁|²=L² gives five DOF: three translations and two rod-direction angles.",
@@ -297,7 +297,7 @@ const chapter1A = [
         "rad/s"
       ]
     ],
-    "solve": "p=>[-p.k*p.x/p.m,.5*p.m*p.v**2+.5*p.k*p.x**2,Math.sqrt(p.k/p.m)]",
+    "solve": p=>[-p.k*p.x/p.m,.5*p.m*p.v**2+.5*p.k*p.x**2,Math.sqrt(p.k/p.m)],
     "diagram": "L 25 55 25 165|L 25 165 300 165|S 25 112 185 112 k|B 185 90 55 55 m|A 195 65 265 65|T 230 55 x",
     "solution": [
       "One DOF, x. T=½m ẋ², U=½kx². ∂L/∂ẋ=m ẋ and ∂L/∂x=−kx.",
@@ -364,7 +364,7 @@ const chapter1A = [
         "N"
       ]
     ],
-    "solve": "p=>{const t=p.deg*Math.PI/180;return[-9.81/p.L*Math.sin(t),p.m*(p.L*p.w**2+9.81*Math.cos(t))]}",
+    "solve": p=>{const t=p.deg*Math.PI/180;return[-9.81/p.L*Math.sin(t),p.m*(p.L*p.w**2+9.81*Math.cos(t))]},
     "diagram": "L 70 25 155 25|D 110 25|L 110 25 110 185|L 110 25 200 160|C 200 160 14|A 200 177 200 217|A 190 145 160 100|T 210 211 mg|T 144 103 L|T 124 86 θ|T 145 138 tension",
     "solution": [
       "x=L sinθ, y=−L cosθ. T=½mL²θ̇², U=mgL(1−cosθ).",
@@ -427,8 +427,8 @@ const chapter1A = [
         ""
       ]
     ],
-    "solve": "p=>{const t=p.deg*Math.PI/180;return[2*9.81*Math.sin(t)/3,p.m*9.81*Math.sin(t)/3,Math.tan(t)/3]}",
-    "diagram": "L 30 45 295 190|L 30 45 30 190|L 30 190 295 190|C 155 78 40|D 155 78|A 210 111 254 135|T 239 111 s|T 245 184 β|T 158 73 R",
+    "solve": p=>{const t=p.deg*Math.PI/180;return[2*9.81*Math.sin(t)/3,p.m*9.81*Math.sin(t)/3,Math.tan(t)/3]},
+    "diagram": "L 30 45 295 190|L 30 45 30 190|L 30 190 295 190|C 155 67 40|D 155 67|A 210 111 254 135|T 239 111 s|T 245 184 β|T 158 62 R",
     "solution": [
       "T=½(m+I/R²)ṡ²=¾m ṡ²; U=−mg s sinβ plus a constant. Lagrange gives (3m/2)s̈=mg sinβ.",
       "Newton translation: mg sinβ−f=ma. Rotation: fR=I a/R, hence f=ma/2=mg sinβ/3. Friction acts uphill.",
@@ -439,7 +439,7 @@ const chapter1A = [
     "id": "V01-08",
     "title": "Forced sliding with dry friction",
     "level": "Foundation",
-    "statement": "A block slides downhill on a plane of inclination β. A horizontal-to-the-plane force F acts downhill, parallel to the surface. The kinetic friction coefficient is μ. Consider only the interval when the block is sliding downhill; no assumption about motion after it stops.",
+    "statement": "A block slides downhill on a plane of inclination β. A force F acts downhill, parallel to the surface. The kinetic friction coefficient is μ. Consider only the interval when the block is sliding downhill; no assumption about motion after it stops.",
     "theory": "Coulomb friction opposes relative sliding, not displacement. Its generalized force is not a linear Rayleigh term.",
     "params": [
       {
@@ -494,7 +494,7 @@ const chapter1A = [
         "m/s²"
       ]
     ],
-    "solve": "p=>{const t=p.deg*Math.PI/180,fr=p.mu*p.m*9.81*Math.cos(t);return[fr,(p.F+p.m*9.81*Math.sin(t)-fr)/p.m]}",
+    "solve": p=>{const t=p.deg*Math.PI/180,fr=p.mu*p.m*9.81*Math.cos(t);return[fr,(p.F+p.m*9.81*Math.sin(t)-fr)/p.m]},
     "diagram": "L 20 40 300 190|L 20 190 300 190|L 20 40 20 190|B 130 76 40 35 m|A 186 112 245 144|A 120 91 65 62|T 225 124 F|T 69 51 friction|T 258 182 β",
     "solution": [
       "T=½m ṡ² and U=−mg s sinβ. N=mg cosβ since F is parallel to the plane.",
@@ -574,7 +574,7 @@ const chapter1A = [
         "rad"
       ]
     ],
-    "solve": "p=>{const ac=2*p.tau/(p.m*p.R**2);return[ac,p.w+ac*p.t,p.w*p.t+.5*ac*p.t**2]}",
+    "solve": p=>{const ac=2*p.tau/(p.m*p.R**2);return[ac,p.w+ac*p.t,p.w*p.t+.5*ac*p.t**2]},
     "diagram": "C 160 111 72|D 160 111|L 160 111 228 111|A 98 35 231 35|T 113 23 positive torque τ|T 188 102 R|T 169 132 axis",
     "solution": [
       "I=mR²/2; L=½Iθ̇² since U is constant. Qθ=τ from δW=τδθ.",
@@ -636,7 +636,7 @@ const chapter1A = [
         "m"
       ]
     ],
-    "solve": "p=>{const u=p.m*9.81/p.c,h=p.c/p.m;return[u,u*(1-Math.exp(-h*p.t)),u*(p.t-(1-Math.exp(-h*p.t))/h)]}",
+    "solve": p=>{const u=p.m*9.81/p.c,h=p.c/p.m;return[u,u*(1-Math.exp(-h*p.t)),u*(p.t-(1-Math.exp(-h*p.t))/h)]},
     "diagram": "B 65 20 190 200|C 160 106 16|A 160 125 160 177|A 160 88 160 42|T 172 170 mg|T 174 55 cv|T 270 145 x ↓",
     "solution": [
       "T=½m ẋ², U=−mgx, D=½c ẋ². Lagrange gives m v̇+cv=mg.",
@@ -721,7 +721,7 @@ const chapter1A = [
         "W"
       ]
     ],
-    "solve": "p=>[(p.L*p.F-p.c*p.L**2*p.w-p.m*9.81*p.L*Math.sin(p.deg*Math.PI/180))/(p.m*p.L**2),p.c*p.L**2*p.w**2]",
+    "solve": p=>[(p.L*p.F-p.c*p.L**2*p.w-p.m*9.81*p.L*Math.sin(p.deg*Math.PI/180))/(p.m*p.L**2),p.c*p.L**2*p.w**2],
     "diagram": "L 70 25 155 25|D 110 25|L 110 25 110 185|L 110 25 200 160|C 200 160 14|A 209 155 250 127|A 189 168 153 192|T 253 121 F|T 125 205 drag|T 144 103 L|T 124 86 θ",
     "solution": [
       "T=½mL²θ̇², U=mgL(1−cosθ), D=½cL²θ̇². Virtual work F·Lδθ gives Qθ=LF.",
