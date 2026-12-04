@@ -98,7 +98,46 @@ function drawMotion(){
  $('motionLegend').replaceChildren(...(mode==='energy'?['Kinetic','Potential','Total']: [ylabel]).map((s,j)=>{const tag=element('span',s);tag.style.color=palette[j];return tag}));
  motionCursor=node(svg,'g');drawMotionCursor();
 }
-function drawState(row){
+function drawPhysical(row){
+ const svg=$('physicalMotion'),note=$('physicalMotionNote'),n=Number(ex.id.slice(-2)),d=trace.model;
+ const chainIds=[1,6,7,8,9,18,19,31,32,33,34,35,36,37,38,39,40],pendIds=[10,11,22],rotIds=[15,16,17,25],heaveIds=[5,27,29];
+ const known=chainIds.includes(n)||pendIds.includes(n)||rotIds.includes(n)||heaveIds.includes(n)||[12,13,14,28].includes(n);
+ svg.hidden=!known;note.hidden=!known;svg.replaceChildren();if(!known)return;
+ node(svg,'title',{},'Instantaneous mechanical configuration');
+ const q1=row[1],q2=row[2],max=Math.max(.001,...trace.rows.map(r=>Math.max(Math.abs(r[1]),Math.abs(r[2])))),gain=23/max;
+ const block=(x,y,label,w=44,h=36)=>{node(svg,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:3,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});text(svg,x,y+4,label,{'text-anchor':'middle'})};
+ const ball=(x,y,label)=>{node(svg,'circle',{cx:x,cy:y,r:11,fill:'#14748d',stroke:'white','stroke-width':1.3});text(svg,x+14,y+4,label)};
+ const pivot=(x,y)=>{node(svg,'circle',{cx:x,cy:y,r:4,fill:'#142b40'})};
+ const rod=(x,y,L,a)=>{const X=x+L*Math.sin(a),Y=y+L*Math.cos(a);line(svg,x,y,X,Y,'#14748d',3);return[X,Y]};
+ const ground=(y)=>line(svg,12,y,318,y,'#647a8a',3);
+ if(chainIds.includes(n)){
+  const x=98+gain*q1,y=232+gain*q2,cy=98,rolling=n===18||n===19;
+  ground(124);if(n!==8){line(svg,14,58,14,124,'#647a8a',3);connector(svg,'S',14,cy,x-23,cy,'k₁')}
+  if(![7,8].includes(n)){line(svg,316,58,316,124,'#647a8a',3);connector(svg,'S',y+23,cy,316,cy,'k₂')}
+  if(n===18||n===19){for(const [j,X] of [x,y].entries()){if(j===1&&n===19){block(X,cy,'m₂',46,50);continue}node(svg,'circle',{cx:X,cy:cy,r:26,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,cy,X+26*Math.sin(-row[j+1]*gain/26),cy-26*Math.cos(-row[j+1]*gain/26),'#14748d',2);pivot(X,cy)}}
+  else {block(x,cy,'m₁');block(y,cy,'m₂')}
+  if(n!==9&&n!==37)connector(svg,'S',x+23,cy,y-23,cy,'k_c');
+  if(n===37)connector(svg,'H',x+23,cy,y-23,cy,'c_c');
+  if(n===39||n===36)connector(svg,'H',x+23,cy+15,y-23,cy+15,'c_c');
+  if(n===38||n===36){connector(svg,'H',14,cy+15,x-23,cy+15,'');connector(svg,'H',y+23,cy+15,316,cy+15,'')}
+  note.textContent=rolling?'Illustrative centre motion and rolling rotation, amplified to fit. The circle radius is a drawing scale, not a specified physical radius.':'Animated horizontal configuration, with a common amplified displacement scale. Restoring and damping elements are schematic.';
+ }else if(pendIds.includes(n)||n===12||n===13||n===14){
+  const both=pendIds.includes(n),cart=n===13||n===14,originX=cart?150+gain*q1:both?90:130,originY=cart?54:18;
+  if(cart){ground(62);block(originX,34,'M',68,34);if(n===13)connector(svg,'S',12,34,originX-34,34,'k');pivot(originX,originY);const [X,Y]=rod(originX,originY,95,q2);ball(X,Y,'m')}
+  else if(n===12){pivot(originX,originY);const a=rod(originX,originY,68,q1);ball(...a,'m₁');const b=rod(...a,68,q2);ball(...b,'m₂')}
+  else {const X2=n===22?originX:240;line(svg,36,originY,292,originY,'#647a8a',3);pivot(originX,originY);pivot(X2,originY);const a=rod(originX,originY,116,q1),b=rod(X2,originY,116,q2);ball(...a,'1');ball(...b,'2');if(n!==22){const f=n===10?1:p.f1,g=n===10?1:p.f2;connector(svg,'S',originX+(a[0]-originX)*f,originY+(a[1]-originY)*f,X2+(b[0]-X2)*g,originY+(b[1]-originY)*g,'k_c')}}
+  note.textContent='Small-angle physical configuration. Rod angles use the calculated radians; cart translation is amplified. Rod lengths and attachment geometry are schematic.';
+ }else if(rotIds.includes(n)&&n!==25){
+  for(const [i,X] of [93,237].entries()){node(svg,'circle',{cx:X,cy:92,r:44,fill:'#e9f3f6',stroke:'#14748d','stroke-width':2});line(svg,X,92,X+40*Math.sin(row[i+1]),92-40*Math.cos(row[i+1]),palette[i],3);pivot(X,92);text(svg,X-12,150,'θ'+(i+1))}
+  line(svg,137,92,193,92,'#647a8a',3);note.textContent='Rotor-angle animation. Both angles are measured with the model’s specified sign convention; spring and gear details remain in the static schematic.';
+ }else if(n===25){svg.hidden=true;note.hidden=true;return}
+ else if(heaveIds.includes(n)){
+  const z=n===29?(q1+q2)/2:q1,theta=n===29?(q2-q1)/p.l:q2,cy=64+gain*z,dy=Math.max(-35,Math.min(35,theta*75));
+  const A=[66,cy-dy],B=[264,cy+dy];poly(svg,[[A[0],A[1]-14],[B[0],B[1]-14],[B[0],B[1]+14],[A[0],A[1]+14],[A[0],A[1]-14]],'#14748d',3);
+  connector(svg,'S',A[0]+18,A[1]+14,A[0]+18,153,'k₁');connector(svg,'S',B[0]-18,B[1]+14,B[0]-18,153,'k₂');ground(153);pivot(165,cy);note.textContent='Illustrative heave and pitch animation; translation is amplified and pitch is shown with bounded visual tilt.';
+ }else if(n===28){const y1=36+gain*q1,y2=103+gain*q2;block(165,y1,'m_s',105,26);block(165,y2,'m_u',65,24);connector(svg,'S',165,y1+13,165,y2-12,'k_s');connector(svg,'S',165,y2+12,165,160,'k_t');ground(160);note.textContent='Illustrative quarter-car motion with a common amplified vertical displacement scale.'}
+}
+function drawState(row){drawPhysical(row);
  const svg=$('stateGraph'),d=trace.model;svg.replaceChildren();node(svg,'title',{},'Instantaneous signed coordinates with separate scales');
  for(let i=0;i<2;i++){
   const max=Math.max(1e-12,...trace.rows.map(r=>Math.abs(r[1+i]))),y=33+i*49,X=165+row[1+i]/max*96;
